@@ -8,6 +8,7 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.HotLunch = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
+  var Menu = (typeof module === 'object' && module.exports) ? require('./hot-lunch-menu.js') : self.HotLunchMenu;
 
   var TZ = 'America/Los_Angeles';
 
@@ -20,16 +21,7 @@
     CUTOFF_WEEKDAY: 3,               // Wednesday (0=Sun)
     // Weeks (Monday date, YYYY-MM-DD) with NO lunch, e.g. school breaks. Add as needed.
     CLOSED_WEEKS: [],
-    // The four meals served each week. Edit names/descriptions/images once the final menu is in.
-    // day: 1=Mon ... 4=Thu
-    MEALS: [
-      { day: 1, name: 'Meal 1 (name TBD)', desc: 'Description coming from final menu.', img: '' },
-      { day: 2, name: 'Meal 2 (name TBD)', desc: 'Description coming from final menu.', img: '' },
-      { day: 3, name: 'Meal 3 (name TBD)', desc: 'Description coming from final menu.', img: '' },
-      { day: 4, name: 'Meal 4 (name TBD)', desc: 'Description coming from final menu.', img: '' }
-    ],
-    // Optional per-week overrides if the menu rotates: { '2027-01-04': [ {day:1,name:..}, ... ] }
-    MENU_BY_WEEK: {}
+    OPTIONS_PER_DAY: 3               // pick 1 of 3 options for each day (Mon-Thu)
   };
 
   var ROOMS = ['Anavim 103', 'Tutim 101', 'Tzabim 106', 'Devorim 105', 'Tziporim 104',
@@ -88,8 +80,15 @@
     return ptInstant(wed, CONFIG.CUTOFF_HOUR, 0);
   }
 
+  // Returns 4 days [{ day:1..4, options:[{name,desc}x3] }] or null if no menu for that week
   function mealsForWeek(mondayStr) {
-    return CONFIG.MENU_BY_WEEK[mondayStr] || CONFIG.MEALS;
+    var days = Menu.JANUARY[mondayStr];
+    if (!days) {
+      var diff = Math.round((parse(mondayStr) - parse(Menu.ROTATION_START)) / (7 * 86400000));
+      if (diff < 0) return null;
+      days = Menu.ROTATION[diff % Menu.ROTATION.length];
+    }
+    return days.map(function (opts, i) { return { day: i + 1, options: opts }; });
   }
 
   // All Mondays that fall in month 'YYYY-MM'
@@ -99,7 +98,7 @@
     while (d.getUTCMonth() === m - 1) {
       if (d.getUTCDay() === 1) {
         var s = toStr(d);
-        if (CONFIG.CLOSED_WEEKS.indexOf(s) === -1) out.push(s);
+        if (CONFIG.CLOSED_WEEKS.indexOf(s) === -1 && mealsForWeek(s)) out.push(s);
       }
       d.setUTCDate(d.getUTCDate() + 1);
     }
@@ -110,7 +109,7 @@
     now = now || new Date();
     var cutoff = weekCutoff(mondayStr);
     var meals = mealsForWeek(mondayStr).map(function (m) {
-      return { day: m.day, name: m.name, desc: m.desc, img: m.img, date: addDays(mondayStr, m.day - 1) };
+      return { day: m.day, options: m.options, date: addDays(mondayStr, m.day - 1) };
     });
     return { monday: mondayStr, cutoff: cutoff, closed: now >= cutoff, meals: meals };
   }
@@ -131,12 +130,12 @@
     return out;
   }
 
-  // Pricing. selections: [{ name, weeks: { 'YYYY-MM-DD': [1,2,3,4] } }]
+  // Pricing. selections: [{ name, weeks: { 'YYYY-MM-DD': { '1': 2, '3': 1 } } }]  (day -> option 1-3)
   function priceOrder(selections) {
     var lines = [], subtotal = 0, discount = 0, meals = 0;
     (selections || []).forEach(function (child) {
       Object.keys(child.weeks || {}).sort().forEach(function (mon) {
-        var n = (child.weeks[mon] || []).length;
+        var n = Object.keys(child.weeks[mon] || {}).length;
         if (!n) return;
         var base = n * CONFIG.PRICE;
         var disc = n === 4 ? Math.round(base * CONFIG.FULL_WEEK_DISCOUNT_PCT) / 100 : 0;
@@ -160,12 +159,13 @@
       var weeks = selections[i].weeks || {};
       var keys = Object.keys(weeks);
       for (var k = 0; k < keys.length; k++) {
-        if (!weeks[keys[k]].length) continue;
+        var picks = weeks[keys[k]] || {}, days = Object.keys(picks);
+        if (!days.length) continue;
         if (!openMondays[keys[k]]) return { ok: false, error: 'Ordering is closed for the week of ' + keys[k] + '.' };
-        var valid = mealsForWeek(keys[k]).map(function (m) { return m.day; });
-        var bad = weeks[keys[k]].some(function (d) { return valid.indexOf(d) === -1; });
-        if (bad) return { ok: false, error: 'Invalid meal selection.' };
-        if (new Set(weeks[keys[k]]).size !== weeks[keys[k]].length) return { ok: false, error: 'Duplicate meal selection.' };
+        for (var d = 0; d < days.length; d++) {
+          var o = picks[days[d]];
+          if (!/^[1-4]$/.test(days[d]) || !(o >= 1 && o <= CONFIG.OPTIONS_PER_DAY) || o !== Math.floor(o)) return { ok: false, error: 'Invalid meal selection.' };
+        }
       }
     }
     var pricing = priceOrder(selections);
@@ -179,7 +179,7 @@
 
   return {
     CONFIG: CONFIG, ROOMS: ROOMS, CLASSES: CLASSES, DAY_NAMES: DAY_NAMES, MONTH_NAMES: MONTH_NAMES,
-    addDays: addDays, parse: parse, ptInstant: ptInstant, ptToday: ptToday,
+    addDays: addDays, mealsForWeek: mealsForWeek, parse: parse, ptInstant: ptInstant, ptToday: ptToday,
     monthOpensAt: monthOpensAt, weekCutoff: weekCutoff, weeksInMonth: weeksInMonth,
     availableMonths: availableMonths, priceOrder: priceOrder, validateOrder: validateOrder, checkCode: checkCode
   };

@@ -48,18 +48,17 @@ button{font:inherit;cursor:pointer}
 .week-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .week-head b{font-family:'Poppins',sans-serif}
 .cut{font-size:.8rem;color:var(--soft)}
-.meals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-@media(max-width:700px){.meals{grid-template-columns:1fr 1fr}}
-@media(max-width:420px){.meals{grid-template-columns:1fr}}
-.meal{border:2px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;display:block;position:relative;background:var(--paper);font-weight:400;margin:0}
-.meal input{position:absolute;opacity:0;width:0;height:0}
-.meal.on{border-color:var(--sage);background:var(--sage-t)}
-.meal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;margin-bottom:6px;display:block}
-.meal .d{font-size:.75rem;font-weight:700;color:var(--gold-d);text-transform:uppercase;letter-spacing:.04em}
-.meal .n{font-weight:700;font-size:.9rem;line-height:1.25}
-.meal .t{font-size:.78rem;color:var(--soft)}
-.meal:has(input:focus-visible){outline:2px solid var(--gold-d)}
-.meal.off{cursor:not-allowed}
+.day{border-top:1px solid var(--line);padding:10px 0}
+.day-h{font-family:'Poppins',sans-serif;font-weight:700;font-size:.9rem;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:700px){.opts{grid-template-columns:1fr}}
+.opt{border:2px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;display:block;position:relative;background:var(--paper);font-weight:400;margin:0}
+.opt input{position:absolute;opacity:0;width:0;height:0}
+.opt.on{border-color:var(--sage);background:var(--sage-t)}
+.opt .n{font-weight:700;font-size:.9rem;line-height:1.25}
+.opt .t{font-size:.78rem;color:var(--soft);margin-top:2px}
+.opt:has(input:focus-visible){outline:2px solid var(--gold-d)}
+.opt.off{cursor:not-allowed}
 .week .all{margin-top:8px;font-size:.82rem}
 .badge{font-size:.78rem;background:var(--sage);color:#fff;border-radius:99px;padding:2px 10px;font-weight:700}
 .sum-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:.92rem;border-bottom:1px solid var(--line)}
@@ -95,8 +94,8 @@ button{font:inherit;cursor:pointer}
   <section class="card hero">
     <h1>School Hot Lunch</h1>
     <div class="script" style="font-family:'Allura',cursive;font-size:1.5rem;color:var(--gold-d)">Feel-Good Fuel</div>
-    <p style="margin:8px 0 6px">Order a month at a time. Every meal is <b id="price-txt"></b>.</p>
-    <span class="pill">🎉 Order all 4 meals in a week and save 10%</span>
+    <p style="margin:8px 0 6px">Order a month at a time. Choose one of three options for each day, Monday to Thursday. Every meal is <b id="price-txt"></b>.</p>
+    <span class="pill">🎉 Order all 4 days in a week and save 10%</span>
     <span class="pill">⏰ Weekly orders close Wednesday 9 pm (the week before)</span>
   </section>
 
@@ -146,6 +145,7 @@ button{font:inherit;cursor:pointer}
   <section class="card ok hidden" id="success"></section>
 </main>
 
+<script src="js/hot-lunch-menu.js"></script>
 <script src="js/hot-lunch-rules.js"></script>
 <script>
 (function () {
@@ -274,35 +274,36 @@ button{font:inherit;cursor:pointer}
     var mo = months[activeMonth];
     box.innerHTML = children.map(function (c, ci) {
       return '<h3 style="margin:14px 0 8px;font-size:1rem">\ud83c\udf74 ' + esc(childName(c, ci)) + '</h3>' + mo.weeks.map(function (w) {
-        var sel = c.weeks[w.monday] || [];
+        var sel = c.weeks[w.monday] || {};
         var end = H.addDays(w.monday, 3);
-        var full = sel.length === 4;
+        var full = Object.keys(sel).length === 4;
         return '<div class="week' + (w.closed ? ' closed' : '') + '"><div class="week-head"><div><b>Week of ' + dayLabel(w.monday) + ' \u2013 ' + dayLabel(end) + '</b> ' +
           (full ? '<span class="badge">10% off</span>' : '') + '</div><div class="cut">' +
-          (w.closed ? 'Ordering closed' : 'Order by ' + cutoffLabel(w.cutoff)) + '</div></div><div class="meals">' +
+          (w.closed ? 'Ordering closed' : 'Order by ' + cutoffLabel(w.cutoff)) + '</div></div>' +
           w.meals.map(function (m) {
-            var on = sel.indexOf(m.day) > -1;
-            return '<label class="meal' + (on ? ' on' : '') + (w.closed ? ' off' : '') + '">' +
-              '<input type="checkbox" data-c="' + c.id + '" data-w="' + w.monday + '" data-d="' + m.day + '"' + (on ? ' checked' : '') + (w.closed ? ' disabled' : '') + '>' +
-              (m.img ? '<img src="' + esc(m.img) + '" alt="" loading="lazy">' : '') +
-              '<div class="d">' + dayLabel(m.date) + '</div><div class="n">' + esc(m.name) + '</div><div class="t">' + esc(m.desc) + '</div></label>';
-          }).join('') + '</div>' +
-          (w.closed ? '' : '<div class="all"><button type="button" class="btn ghost sm" data-all="' + c.id + '|' + w.monday + '">' + (full ? 'Clear week' : 'Select all 4 (save 10%)') + '</button></div>') + '</div>';
+            return '<div class="day"><div class="day-h">' + dayLabel(m.date) + ' <span class="cut">\u00b7 pick one</span></div><div class="opts">' +
+              m.options.map(function (o, oi) {
+                var on = sel[m.day] === oi + 1;
+                return '<label class="opt' + (on ? ' on' : '') + (w.closed ? ' off' : '') + '">' +
+                  '<input type="radio" name="r-' + c.id + '-' + w.monday + '-' + m.day + '" data-c="' + c.id + '" data-w="' + w.monday + '" data-d="' + m.day + '" data-o="' + (oi + 1) + '"' + (on ? ' checked' : '') + (w.closed ? ' disabled' : '') + '>' +
+                  '<div class="n">' + esc(o.name) + '</div>' + (o.desc ? '<div class="t">' + esc(o.desc) + '</div>' : '') + '</label>';
+              }).join('') + '</div>' +
+              (!w.closed && on(sel, m.day) ? '<button type="button" class="btn ghost sm" style="margin-top:6px" data-skip="' + c.id + '|' + w.monday + '|' + m.day + '">No lunch this day</button>' : '') + '</div>';
+          }).join('') + '</div>';
       }).join('');
     }).join('');
   }
+  function on(sel, d) { return sel[d] != null; }
+  function childById(id) { return children.filter(function (x) { return x.id === +id; })[0]; }
   $('weeks').addEventListener('change', function (e) {
-    var t = e.target; if (t.type !== 'checkbox') return;
-    var c = children.filter(function (x) { return x.id === +t.getAttribute('data-c'); })[0];
-    var w = t.getAttribute('data-w'), d = +t.getAttribute('data-d');
-    var arr = c.weeks[w] || [];
-    arr = t.checked ? arr.concat(d) : arr.filter(function (x) { return x !== d; });
-    c.weeks[w] = arr.sort(); refresh();
+    var t = e.target; if (t.type !== 'radio') return;
+    var c = childById(t.getAttribute('data-c')), w = t.getAttribute('data-w');
+    c.weeks[w] = c.weeks[w] || {};
+    c.weeks[w][t.getAttribute('data-d')] = +t.getAttribute('data-o'); refresh();
   });
   $('weeks').addEventListener('click', function (e) {
-    var a = e.target.getAttribute && e.target.getAttribute('data-all'); if (!a) return;
-    var p = a.split('|'), c = children.filter(function (x) { return x.id === +p[0]; })[0];
-    c.weeks[p[1]] = (c.weeks[p[1]] || []).length === 4 ? [] : [1, 2, 3, 4]; refresh();
+    var a = e.target.getAttribute && e.target.getAttribute('data-skip'); if (!a) return;
+    var p = a.split('|'); delete childById(p[0]).weeks[p[1]][p[2]]; refresh();
   });
   function refresh() { renderWeeks(); renderSummary(); }
 
@@ -399,8 +400,9 @@ button{font:inherit;cursor:pointer}
             }),
             notes: pricing.lines.map(function (l) {
               var ch = children.filter(function (c, i) { return childName(c, i) === l.child; })[0];
-              var days = ((ch && ch.weeks[l.monday]) || []).map(function (d) { return H.DAY_NAMES[d]; }).join('/');
-              return l.child + ' \u2013 week of ' + l.monday + ': ' + days;
+              var picks = (ch && ch.weeks[l.monday]) || {};
+              var wk = H.mealsForWeek(l.monday);
+              return l.child + ' \u2013 week of ' + l.monday + ':\n' + Object.keys(picks).sort().map(function (d) { return '  ' + H.DAY_NAMES[d] + ': ' + wk[d - 1].options[picks[d] - 1].name; }).join('\n');
             }).join('\n') + '\nSubtotal: ' + money(pricing.subtotal) + (pricing.discount ? '\nDiscount: -' + money(pricing.discount) : '') + '\nCharged: ' + money(pricing.total)
           }
         })
