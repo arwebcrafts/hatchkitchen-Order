@@ -308,7 +308,9 @@ function buildCustomerText({ order, paidFormatted, currency, paymentIntentId, fi
     ``,
     isVillage
       ? `Pickup: Meals at the Village refrigerator (#303).`
-      : `Your camp lunches will be delivered on the days you selected.`,
+      : String(order.type || '').toLowerCase().includes('hot lunch')
+        ? `Your child's hot lunches will be served at school on the days you selected.`
+        : `Your camp lunches will be delivered on the days you selected.`,
     ``,
     order.camp ? `Camp: ${order.camp}` : null,
     order.week ? `Week: ${order.week}` : null,
@@ -400,7 +402,9 @@ function buildCustomerHtml({ order, paidFormatted, currency, paymentIntentId, fi
   const isVillage = String(order.type || '').toLowerCase().includes('village');
   const fulfillment = isVillage
     ? 'Pickup at the Village refrigerator (#303).'
-    : 'Your camp lunches will be delivered on the days you selected.';
+    : String(order.type || '').toLowerCase().includes('hot lunch')
+      ? 'Your child\'s hot lunches will be served at school on the days you selected.'
+      : 'Your camp lunches will be delivered on the days you selected.';
 
   const meta = [
     order.camp ? `<tr><td style="padding:4px 0;color:#666;">Camp</td><td style="padding:4px 0;">${esc(order.camp)}</td></tr>` : '',
