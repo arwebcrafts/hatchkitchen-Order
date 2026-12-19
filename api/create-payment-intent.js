@@ -38,10 +38,24 @@ module.exports = async function handler(req, res) {
 
   try {
     const {
-      amount,          // integer in cents, e.g. 3200 = $32.00
+      amount: clientAmount, // integer in cents, e.g. 3200 = $32.00
       currency = 'usd',
-      metadata = {}
+      metadata = {},
+      hotLunch          // school hot lunch portal only: { code, selections }
     } = req.body;
+    let amount = clientAmount;
+
+    // School Hot Lunch: enforce access code, ordering windows and price on the server
+    const isHotLunch = metadata.source === 'hatch-hot-lunch';
+    if (isHotLunch) {
+      const HotLunch = require('../js/hot-lunch-rules.js');
+      if (!hotLunch || !HotLunch.checkCode(hotLunch.code)) {
+        return res.status(403).json({ error: 'Invalid access code.' });
+      }
+      const check = HotLunch.validateOrder(hotLunch.selections, new Date());
+      if (!check.ok) return res.status(400).json({ error: check.error });
+      amount = Math.round(check.pricing.total * 100);
+    }
 
     // Validate amount
     if (!amount || typeof amount !== 'number' || amount < 50) {
@@ -59,7 +73,9 @@ module.exports = async function handler(req, res) {
     const isVillage = metadata.source === 'hatch-village-orders' || metadata.order_type === 'village-dinner';
 
     let description = `Hatch Kitchen — Camp Lunch Order (${metadata.customer_name || 'parent'})`;
-    if (isThanksgiving) {
+    if (isHotLunch) {
+      description = `Hatch Kitchen — School Hot Lunch (${metadata.customer_name || 'parent'})`;
+    } else if (isThanksgiving) {
       description = `Hatch Kitchen — Thanksgiving Pre-Order (${metadata.order_id || metadata.customer_name || 'Holiday Feast'})`;
     } else if (isVillage) {
       description = `Hatch Kitchen — Meals at the Village (${metadata.week || 'Weekly Dinner'})`;

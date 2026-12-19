@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Hot Lunch Orders | Hatch Kitchen</title>
+<meta name="description" content="Private hot lunch ordering portal for school families, from Hatch Kitchen.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.png" type="image/png">
+<meta name="theme-color" content="#4F6B3D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Allura&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+:root{--ink:#121110;--soft:#5B5346;--cream:#F5F1E3;--paper:#FBF9F1;--gold:#F3C457;--gold-d:#C8941F;--gold-t:#FCE9C0;--sage:#4F6B3D;--sage-t:#E2E8D2;--line:rgba(18,17,16,.14);--err:#B91C1C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'Hanken Grotesk',sans-serif;line-height:1.5}
+h1,h2,h3{font-family:'Poppins',sans-serif;margin:0}
+header{background:var(--ink);color:var(--cream);text-align:center;padding:22px 16px}
+header img{height:54px}
+header .script{font-family:'Allura',cursive;color:var(--gold);font-size:1.6rem}
+main{max-width:860px;margin:0 auto;padding:22px 16px 80px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+.card h2{font-size:1.15rem;margin-bottom:12px}
+.hero h1{font-size:1.7rem;margin-bottom:6px}
+.pill{display:inline-block;background:var(--gold-t);border:1px solid var(--gold);border-radius:99px;padding:3px 12px;font-size:.85rem;font-weight:600;margin:4px 6px 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+label .req{color:var(--err)}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+input:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold-d)}
+.field.bad input,.field.bad select,.stripe-box.bad{border-color:var(--err);outline:1px solid var(--err)}
+.msg{color:var(--err);font-size:.85rem;min-height:1.2em;margin-top:8px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--gold);border:0;border-radius:99px;padding:13px 26px;font-weight:700;font-family:'Poppins',sans-serif}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn.sm{padding:7px 16px;font-size:.85rem}
+.child{border:1px dashed var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}
+.child h3{font-size:1rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1px solid var(--ink);background:transparent;border-radius:99px;padding:7px 16px;font-weight:600}
+.tab.on{background:var(--ink);color:var(--gold)}
+.week{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#fff}
+.week.closed{opacity:.55}
+.week-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.week-head b{font-family:'Poppins',sans-serif}
+.cut{font-size:.8rem;color:var(--soft)}
+.meals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:700px){.meals{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.meals{grid-template-columns:1fr}}
+.meal{border:2px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;display:block;position:relative;background:var(--paper);font-weight:400;margin:0}
+.meal input{position:absolute;opacity:0;width:0;height:0}
+.meal.on{border-color:var(--sage);background:var(--sage-t)}
+.meal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;margin-bottom:6px;display:block}
+.meal .d{font-size:.75rem;font-weight:700;color:var(--gold-d);text-transform:uppercase;letter-spacing:.04em}
+.meal .n{font-weight:700;font-size:.9rem;line-height:1.25}
+.meal .t{font-size:.78rem;color:var(--soft)}
+.meal:has(input:focus-visible){outline:2px solid var(--gold-d)}
+.meal.off{cursor:not-allowed}
+.week .all{margin-top:8px;font-size:.82rem}
+.badge{font-size:.78rem;background:var(--sage);color:#fff;border-radius:99px;padding:2px 10px;font-weight:700}
+.sum-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:.92rem;border-bottom:1px solid var(--line)}
+.sum-total{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.2rem;display:flex;justify-content:space-between;padding-top:10px}
+.stripe-box{padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.hidden{display:none!important}
+#gate{position:fixed;inset:0;background:rgba(18,17,16,.92);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+#gate form{background:var(--paper);border-radius:16px;padding:28px;max-width:380px;width:100%;text-align:center}
+#gate h2{margin-bottom:6px}
+.ok{text-align:center;padding:30px 10px}
+.ok .big{font-size:2.6rem}
+.closedbox{text-align:center;color:var(--soft)}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <form id="gate-form" autocomplete="off">
+    <img src="images/logo-badge.png" alt="Hatch Kitchen" height="64">
+    <h2>School Hot Lunch</h2>
+    <p style="color:var(--soft);margin:6px 0 14px">Enter the access code to view the menu and place your order.</p>
+    <input id="gate-code" type="text" placeholder="Access code" autocapitalize="off" spellcheck="false" aria-label="Access code" required>
+    <div class="msg" id="gate-err" role="alert"></div>
+    <button class="btn" type="submit">Continue</button>
+  </form>
+</div>
+
+<header>
+  <img src="images/logo-lockup.png" alt="Hatch Kitchen">
+</header>
+
+<main id="app" class="hidden">
+  <section class="card hero">
+    <h1>School Hot Lunch</h1>
+    <div class="script" style="font-family:'Allura',cursive;font-size:1.5rem;color:var(--gold-d)">Feel-Good Fuel</div>
+    <p style="margin:8px 0 6px">Order a month at a time. Every meal is <b id="price-txt"></b>.</p>
+    <span class="pill">🎉 Order all 4 meals in a week and save 10%</span>
+    <span class="pill">⏰ Weekly orders close Wednesday 9 pm (the week before)</span>
+  </section>
+
+  <form id="order-form" novalidate>
+    <section class="card">
+      <h2>1. Parent / guardian</h2>
+      <div class="grid">
+        <div class="field"><label for="p-first">First name <span class="req">*</span></label><input id="p-first" autocomplete="given-name" required></div>
+        <div class="field"><label for="p-last">Last name <span class="req">*</span></label><input id="p-last" autocomplete="family-name" required></div>
+        <div class="field"><label for="p-email">Contact email <span class="req">*</span></label><input id="p-email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="p-phone">Contact phone number <span class="req">*</span></label><input id="p-phone" type="tel" autocomplete="tel" required></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Child</h2>
+      <div id="children"></div>
+      <button type="button" class="btn ghost sm" id="add-child">+ Add another child</button>
+    </section>
+
+    <section class="card">
+      <h2>3. Choose meals</h2>
+      <div id="no-months" class="closedbox hidden">Ordering isn't open right now. Please check back soon.</div>
+      <div class="tabs" id="month-tabs" role="tablist"></div>
+      <div id="weeks"></div>
+    </section>
+
+    <section class="card">
+      <h2>4. Summary</h2>
+      <div id="summary"><div class="closedbox">Select meals above to see your total.</div></div>
+    </section>
+
+    <section class="card">
+      <h2>5. Payment</h2>
+      <div class="grid">
+        <div class="field" style="grid-column:1/-1"><label for="c-name">Name on card <span class="req">*</span></label><input id="c-name" autocomplete="cc-name"></div>
+        <div><label>Card number <span class="req">*</span></label><div id="card-number" class="stripe-box"></div></div>
+        <div><label>Billing ZIP <span class="req">*</span></label><input id="c-zip" autocomplete="postal-code" inputmode="numeric"></div>
+        <div><label>Expiry <span class="req">*</span></label><div id="card-expiry" class="stripe-box"></div></div>
+        <div><label>CVC <span class="req">*</span></label><div id="card-cvc" class="stripe-box"></div></div>
+      </div>
+      <div class="msg" id="form-err" role="alert"></div>
+      <button class="btn" id="pay-btn" type="submit" style="margin-top:6px;width:100%">Pay &amp; place order</button>
+    </section>
+  </form>
+
+  <section class="card ok hidden" id="success"></section>
+</main>
+
+<script src="js/hot-lunch-rules.js"></script>
+<script>
+(function () {
+  var H = window.HotLunch, C = H.CONFIG;
+  var STRIPE_PK = 'pk_live_51TWjEHHMqcxiN2xT842JWnIIIZee7ZxpUBh0hPDvaKgtnovvbhbW5kPG7YKiclZilDOPLTIQDew0iKEIr8qqiVGq00rSvNtj7P';
+  var KEY = 'hatch_hotlunch_access';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var money = function (n) { return '$' + n.toFixed(2); };
+
+  var children = [], nextId = 1, months = [], activeMonth = 0, accessCode = '';
+  var stripe, cardNum, cardExp, cardCvc;
+
+  $('price-txt').textContent = '$' + C.PRICE;
+
+  /* ---------- Access gate ---------- */
+  function unlock() { $('gate').classList.add('hidden'); $('app').classList.remove('hidden'); init(); }
+  if (sessionStorage.getItem(KEY)) { accessCode = sessionStorage.getItem(KEY); unlock(); }
+  $('gate-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('gate-code').value;
+    if (H.checkCode(v)) { accessCode = v.trim(); sessionStorage.setItem(KEY, accessCode); unlock(); }
+    else { $('gate-err').textContent = 'Incorrect access code. Please try again.'; $('gate-code').select(); }
+  });
+
+  /* ---------- Init ---------- */
+  var started = false;
+  function init() {
+    if (started) return; started = true;
+    months = H.availableMonths(new Date());
+    addChild();
+    renderMonths();
+    $('add-child').addEventListener('click', addChild);
+    $('order-form').addEventListener('submit', submit);
+    mountStripe();
+  }
+
+  function mountStripe() {
+    if (!STRIPE_PK || STRIPE_PK.indexOf('YOUR_') > -1 || typeof Stripe === 'undefined') {
+      $('card-number').textContent = 'Payments not configured yet.'; return;
+    }
+    stripe = Stripe(STRIPE_PK);
+    var el = stripe.elements();
+    var style = { base: { fontFamily: '"Hanken Grotesk", sans-serif', fontSize: '15px', color: '#121110' }, invalid: { color: '#B91C1C' } };
+    cardNum = el.create('cardNumber', { style: style, showIcon: true });
+    cardExp = el.create('cardExpiry', { style: style });
+    cardCvc = el.create('cardCvc', { style: style });
+    cardNum.mount('#card-number'); cardExp.mount('#card-expiry'); cardCvc.mount('#card-cvc');
+  }
+
+  /* ---------- Children ---------- */
+  function opts(list, ph) {
+    return '<option value="">' + ph + '</option>' + list.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('');
+  }
+  function addChild() {
+    var c = { id: nextId++, first: '', last: '', age: '', room: '', klass: '', weeks: {} };
+    children.push(c); renderChildren(); renderWeeks(); renderSummary();
+  }
+  function removeChild(id) {
+    children = children.filter(function (c) { return c.id !== id; });
+    renderChildren(); renderWeeks(); renderSummary();
+  }
+  function childName(c, i) { return (c.first + ' ' + c.last).trim() || 'Child ' + (i + 1); }
+
+  function renderChildren() {
+    $('children').innerHTML = children.map(function (c, i) {
+      var p = 'c' + c.id;
+      return '<div class="child" data-id="' + c.id + '"><h3><span>Child ' + (i + 1) + '</span>' +
+        (children.length > 1 ? '<button type="button" class="btn ghost sm" data-rm="' + c.id + '">Remove</button>' : '') + '</h3>' +
+        '<div class="grid">' +
+        f(p + '-first', 'Child\u2019s first name', '<input id="' + p + '-first" data-k="first" autocomplete="off" value="' + esc(c.first) + '">') +
+        f(p + '-last', 'Child\u2019s last name', '<input id="' + p + '-last" data-k="last" autocomplete="off" value="' + esc(c.last) + '">') +
+        f(p + '-age', 'Child\u2019s age', '<input id="' + p + '-age" data-k="age" type="number" min="2" max="18" inputmode="numeric" value="' + esc(c.age) + '">') +
+        '<div></div>' +
+        f(p + '-room', 'Child\u2019s room number', '<select id="' + p + '-room" data-k="room">' + opts(H.ROOMS, 'Select room\u2026') + '</select>') +
+        f(p + '-klass', 'Child\u2019s class', '<select id="' + p + '-klass" data-k="klass">' + opts(H.CLASSES, 'Select class\u2026') + '</select>') +
+        '</div></div>';
+    }).join('');
+    children.forEach(function (c) {
+      var p = 'c' + c.id;
+      if (c.room) $(p + '-room').value = c.room;
+      if (c.klass) $(p + '-klass').value = c.klass;
+    });
+  }
+  function f(id, label, input) {
+    return '<div class="field"><label for="' + id + '">' + label + ' <span class="req">*</span></label>' + input + '</div>';
+  }
+  $('children').addEventListener('input', childEdit);
+  $('children').addEventListener('change', childEdit);
+  $('children').addEventListener('click', function (e) {
+    var rm = e.target.getAttribute && e.target.getAttribute('data-rm');
+    if (rm) removeChild(+rm);
+  });
+  function childEdit(e) {
+    var k = e.target.getAttribute('data-k'); if (!k) return;
+    var id = +e.target.closest('.child').getAttribute('data-id');
+    var c = children.filter(function (x) { return x.id === id; })[0];
+    c[k] = e.target.value;
+    e.target.closest('.field').classList.remove('bad');
+    if (k === 'first' || k === 'last') { renderWeeks(); renderSummary(); }
+  }
+
+  /* ---------- Months / weeks / meals ---------- */
+  function renderMonths() {
+    if (!months.length) { $('no-months').classList.remove('hidden'); $('add-child').disabled = true; return; }
+    $('month-tabs').innerHTML = months.map(function (m, i) {
+      return '<button type="button" role="tab" class="tab' + (i === activeMonth ? ' on' : '') + '" data-m="' + i + '">' + m.label + '</button>';
+    }).join('');
+    renderWeeks();
+  }
+  $('month-tabs').addEventListener('click', function (e) {
+    var m = e.target.getAttribute('data-m'); if (m == null) return;
+    activeMonth = +m; renderMonths();
+  });
+
+  function dayLabel(dateStr) {
+    var d = H.parse(dateStr);
+    return H.DAY_NAMES[d.getUTCDay()] + ' ' + (d.getUTCMonth() + 1) + '/' + d.getUTCDate();
+  }
+  function cutoffLabel(dt) {
+    return dt.toLocaleString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT';
+  }
+
+  function renderWeeks() {
+    var box = $('weeks'); if (!months.length) { box.innerHTML = ''; return; }
+    var mo = months[activeMonth];
+    box.innerHTML = children.map(function (c, ci) {
+      return '<h3 style="margin:14px 0 8px;font-size:1rem">\ud83c\udf74 ' + esc(childName(c, ci)) + '</h3>' + mo.weeks.map(function (w) {
+        var sel = c.weeks[w.monday] || [];
+        var end = H.addDays(w.monday, 3);
+        var full = sel.length === 4;
+        return '<div class="week' + (w.closed ? ' closed' : '') + '"><div class="week-head"><div><b>Week of ' + dayLabel(w.monday) + ' \u2013 ' + dayLabel(end) + '</b> ' +
+          (full ? '<span class="badge">10% off</span>' : '') + '</div><div class="cut">' +
+          (w.closed ? 'Ordering closed' : 'Order by ' + cutoffLabel(w.cutoff)) + '</div></div><div class="meals">' +
+          w.meals.map(function (m) {
+            var on = sel.indexOf(m.day) > -1;
+            return '<label class="meal' + (on ? ' on' : '') + (w.closed ? ' off' : '') + '">' +
+              '<input type="checkbox" data-c="' + c.id + '" data-w="' + w.monday + '" data-d="' + m.day + '"' + (on ? ' checked' : '') + (w.closed ? ' disabled' : '') + '>' +
+              (m.img ? '<img src="' + esc(m.img) + '" alt="" loading="lazy">' : '') +
+              '<div class="d">' + dayLabel(m.date) + '</div><div class="n">' + esc(m.name) + '</div><div class="t">' + esc(m.desc) + '</div></label>';
+          }).join('') + '</div>' +
+          (w.closed ? '' : '<div class="all"><button type="button" class="btn ghost sm" data-all="' + c.id + '|' + w.monday + '">' + (full ? 'Clear week' : 'Select all 4 (save 10%)') + '</button></div>') + '</div>';
+      }).join('');
+    }).join('');
+  }
+  $('weeks').addEventListener('change', function (e) {
+    var t = e.target; if (t.type !== 'checkbox') return;
+    var c = children.filter(function (x) { return x.id === +t.getAttribute('data-c'); })[0];
+    var w = t.getAttribute('data-w'), d = +t.getAttribute('data-d');
+    var arr = c.weeks[w] || [];
+    arr = t.checked ? arr.concat(d) : arr.filter(function (x) { return x !== d; });
+    c.weeks[w] = arr.sort(); refresh();
+  });
+  $('weeks').addEventListener('click', function (e) {
+    var a = e.target.getAttribute && e.target.getAttribute('data-all'); if (!a) return;
+    var p = a.split('|'), c = children.filter(function (x) { return x.id === +p[0]; })[0];
+    c.weeks[p[1]] = (c.weeks[p[1]] || []).length === 4 ? [] : [1, 2, 3, 4]; refresh();
+  });
+  function refresh() { renderWeeks(); renderSummary(); }
+
+  /* ---------- Summary ---------- */
+  function selections() {
+    return children.map(function (c, i) { return { name: childName(c, i), weeks: c.weeks }; });
+  }
+  function renderSummary() {
+    var p = H.priceOrder(selections());
+    if (!p.meals) { $('summary').innerHTML = '<div class="closedbox">Select meals above to see your total.</div>'; return; }
+    $('summary').innerHTML = p.lines.map(function (l) {
+      return '<div class="sum-row"><span>' + esc(l.child) + ' \u00b7 week of ' + dayLabel(l.monday) + ' \u00b7 ' + l.meals + ' meal' + (l.meals > 1 ? 's' : '') + '</span><span>' + money(l.base) + '</span></div>';
+    }).join('') +
+      (p.discount ? '<div class="sum-row" style="color:var(--sage);font-weight:700"><span>10% full-week discount</span><span>\u2212' + money(p.discount) + '</span></div>' : '') +
+      '<div class="sum-total"><span>Total (' + p.meals + ' meals)</span><span>' + money(p.total) + '</span></div>';
+  }
+
+  /* ---------- Validation + payment ---------- */
+  function bad(el) { var f = el.closest('.field') || el; f.classList.add('bad'); }
+  function fail(msg, el) {
+    $('form-err').textContent = msg;
+    if (el) { bad(el); if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (el.focus) el.focus(); }
+    return false;
+  }
+  function validate() {
+    document.querySelectorAll('.bad').forEach(function (x) { x.classList.remove('bad'); });
+    $('form-err').textContent = '';
+    var req = ['p-first', 'p-last', 'p-email', 'p-phone'];
+    for (var i = 0; i < req.length; i++) if (!$(req[i]).value.trim()) return fail('Please fill in all required fields.', $(req[i]));
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('p-email').value.trim())) return fail('Please enter a valid email address.', $('p-email'));
+    if ($('p-phone').value.replace(/\D/g, '').length < 10) return fail('Please enter a valid phone number.', $('p-phone'));
+    for (var j = 0; j < children.length; j++) {
+      var c = children[j], p = 'c' + c.id;
+      var keys = ['first', 'last', 'age', 'room', 'klass'];
+      for (var k = 0; k < keys.length; k++) if (!String(c[keys[k]]).trim()) return fail('Please complete all required fields for Child ' + (j + 1) + '.', $(p + '-' + keys[k]));
+      if (!(+c.age >= 2 && +c.age <= 18)) return fail('Please enter a valid age for Child ' + (j + 1) + '.', $(p + '-age'));
+    }
+    if (!H.priceOrder(selections()).meals) return fail('Please select at least one meal.', $('weeks'));
+    if (!$('c-name').value.trim()) return fail('Please enter the name on the card.', $('c-name'));
+    if (!$('c-zip').value.trim()) return fail('Please enter your billing ZIP code.', $('c-zip'));
+    return true;
+  }
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!validate()) return;
+    var v = H.validateOrder(selections(), new Date());
+    if (!v.ok) return fail(v.error + ' Please refresh and re-check your selections.');
+    if (!stripe) return fail('Payments are not configured yet. Please contact Hatch Kitchen.');
+    var btn = $('pay-btn'); btn.disabled = true; btn.textContent = 'Processing\u2026';
+    var pricing = v.pricing;
+    var parent = { first: $('p-first').value.trim(), last: $('p-last').value.trim(), email: $('p-email').value.trim(), phone: $('p-phone').value.trim() };
+    try {
+      var res = await fetch('/api/create-payment-intent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: Math.round(pricing.total * 100), currency: 'usd',
+          metadata: {
+            source: 'hatch-hot-lunch', order_type: 'school-hot-lunch',
+            customer_name: parent.first + ' ' + parent.last, customer_email: parent.email,
+            children: children.map(function (c, i) { return childName(c, i); }).join(', ')
+          },
+          hotLunch: { code: accessCode, selections: selections() }
+        })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(data.error || 'Could not start payment. Please try again.');
+      var r = await stripe.confirmCardPayment(data.clientSecret, {
+        payment_method: { card: cardNum, billing_details: { name: $('c-name').value.trim(), email: parent.email, phone: parent.phone, address: { postal_code: $('c-zip').value.trim() } } }
+      });
+      if (r.error) throw new Error(r.error.message);
+      await notify(r.paymentIntent, parent, pricing);
+      success(parent, pricing);
+    } catch (err) {
+      fail(err.message || 'Payment failed. Please try again.');
+      btn.disabled = false; btn.textContent = 'Pay & place order';
+    }
+  }
+
+  async function notify(intent, parent, pricing) {
+    try {
+      await fetch('/api/notify-order', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          paymentIntentId: intent.id,
+          order: {
+            type: 'School hot lunch order',
+            customerName: parent.first + ' ' + parent.last, customerEmail: parent.email, customerPhone: parent.phone,
+            children: children.map(function (c) {
+              return c.first + ' ' + c.last + ' (age ' + c.age + ', room ' + c.room + ', class ' + c.klass + ')';
+            }).join('; '),
+            items: pricing.lines.map(function (l) {
+              return { label: l.child, detail: 'Week of ' + dayLabel(l.monday) + ' \u00b7 ' + l.meals + ' meal' + (l.meals > 1 ? 's' : ''), amount: l.amount, discount: l.discount };
+            }),
+            notes: pricing.lines.map(function (l) {
+              var ch = children.filter(function (c, i) { return childName(c, i) === l.child; })[0];
+              var days = ((ch && ch.weeks[l.monday]) || []).map(function (d) { return H.DAY_NAMES[d]; }).join('/');
+              return l.child + ' \u2013 week of ' + l.monday + ': ' + days;
+            }).join('\n') + '\nSubtotal: ' + money(pricing.subtotal) + (pricing.discount ? '\nDiscount: -' + money(pricing.discount) : '') + '\nCharged: ' + money(pricing.total)
+          }
+        })
+      });
+    } catch (_) { /* order is paid; email failure must not block the customer */ }
+  }
+
+  function success(parent, pricing) {
+    $('order-form').classList.add('hidden');
+    var s = $('success'); s.classList.remove('hidden');
+    s.innerHTML = '<div class="big">\ud83c\udf89</div><h2>Thank you, ' + esc(parent.first) + '!</h2><p>Your order of ' + pricing.meals + ' meal' + (pricing.meals > 1 ? 's' : '') +
+      ' (' + money(pricing.total) + ') is confirmed. A confirmation email is on its way to ' + esc(parent.email) + '.</p>';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+})();
+</script>
+</body>
+</html>
