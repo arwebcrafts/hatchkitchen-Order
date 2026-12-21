@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
       try {
         const result = await stripe.paymentIntents.list(params);
         const villageOrders = (result.data || []).filter(
-          (pi) => pi.metadata && pi.metadata.source === 'hatch-village-orders'
+          (pi) => pi.metadata && (pi.metadata.source === 'hatch-village-orders' || pi.metadata.source === 'hatch-press27-orders')
         );
 
         let filteredVillage = villageOrders;

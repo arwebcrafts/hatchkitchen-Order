@@ -1,0 +1,2280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║  HATCH KITCHEN — Press27 Hot Lunch Pilot Order Form      ║
+  ╚══════════════════════════════════════════════════════════╝
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Press27 Hot Lunch Pilot | January 2027 | Hatch Kitchen Los Angeles</title>
+<meta name="description" content="Order OK Kosher Press27 hot lunches from Hatch Kitchen. Fresh Mon–Thu meals delivered for the January 2027 pilot.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="canonical" href="https://www.thehatchkitchen.com/press27-orders.html">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+<!-- Stripe.js -->
+<script src="https://js.stripe.com/v3/"></script>
+
+<style>
+/* ================================================================
+   HATCH KITCHEN — Press27 Hot Lunch Design System
+   ================================================================ */
+:root {
+  --ink:         #121110;
+  --ink-2:       #1B1917;
+  --ink-soft:    #5A564D;
+  --cream:       #F5F1E3;
+  --cream-deep:  #EAE3CC;
+  --paper:       #FBF8EE;
+  --gold:        #F3C457;
+  --gold-dark:   #C8941F;
+  --gold-tint:   rgba(243,196,87,.14);
+  --red:         #9E1F28;
+  --sage:        #7A8B68;
+  --sage-dark:   #4F6B3D;
+  --sage-tint:   rgba(122,139,104,.12);
+  --green-ok:    #1F7A3E;
+  --green-bg:    rgba(31,122,62,.10);
+  --red-alert:   #B91C1C;
+  --line:        rgba(18,17,16,.13);
+  --line-soft:   rgba(18,17,16,.08);
+  --f-display:   'Fraunces', Georgia, serif;
+  --f-body:      'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --f-mono:      'JetBrains Mono', ui-monospace, monospace;
+  --radius-sm:   10px;
+  --radius-md:   16px;
+  --radius-lg:   22px;
+  --radius-xl:   28px;
+  --shadow-sm:   0 2px 8px rgba(18,17,16,.06);
+  --shadow-md:   0 8px 28px rgba(18,17,16,.09);
+  --shadow-lg:   0 18px 48px rgba(18,17,16,.14);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--f-body);
+  background: var(--cream);
+  color: var(--ink);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font-family: inherit; }
+
+/* ---- Topbar ---- */
+.topbar {
+  background: var(--ink);
+  color: rgba(245,241,227,.72);
+  font-family: var(--f-mono);
+  font-size: .74rem;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 7px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.topbar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--gold);
+  color: var(--ink);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .68rem;
+  letter-spacing: .04em;
+}
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+.topbar-right a:hover { color: var(--gold); }
+
+/* ---- Header ---- */
+.site-header {
+  background: rgba(18,17,16,.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand { display: flex; align-items: center; gap: 12px; color: var(--cream); }
+.brand-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+.brand-name { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; letter-spacing: -.01em; display: block; line-height: 1.1; }
+.brand-sub { font-family: var(--f-mono); font-size: .68rem; color: rgba(245,241,227,.48); letter-spacing: .06em; }
+.nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .85rem;
+  font-weight: 600;
+  color: rgba(245,241,227,.72);
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14);
+  transition: all .2s;
+}
+.nav-back:hover { color: var(--gold); border-color: rgba(243,196,87,.4); }
+
+/* ---- Hero Banner ---- */
+.camp-hero {
+  position: relative;
+  height: 230px;
+  overflow: hidden;
+  background: var(--ink);
+}
+.camp-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .38;
+  filter: saturate(1.1);
+}
+.camp-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(18,17,16,.9) 0%, rgba(18,17,16,.55) 60%, rgba(18,17,16,.75) 100%);
+}
+.camp-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto;
+  height: 100%;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.camp-hero-eyebrow {
+  font-family: var(--f-mono);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.camp-hero h1 {
+  font-family: var(--f-display);
+  font-size: clamp(1.75rem, 4vw, 2.7rem);
+  font-weight: 800;
+  color: var(--cream);
+  line-height: 1.08;
+  letter-spacing: -.02em;
+}
+.camp-hero h1 em { font-style: normal; color: var(--gold); }
+.camp-hero-sub {
+  margin-top: 8px;
+  font-size: .95rem;
+  color: rgba(245,241,227,.72);
+  max-width: 58ch;
+}
+
+/* ---- Progress Bar ---- */
+.progress-wrap {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 63px;
+  z-index: 90;
+}
+.progress-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+}
+.prog-step {
+  flex: 1;
+  min-width: 120px;
+  padding: 13px 16px;
+  font-family: var(--f-mono);
+  font-size: .73rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  border-bottom: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all .2s;
+  user-select: none;
+}
+.prog-step .step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--cream-deep);
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+  font-size: .72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.prog-step.active { color: var(--ink); border-bottom-color: var(--gold-dark); }
+.prog-step.active .step-dot { background: var(--ink); color: var(--gold); }
+.prog-step.done { color: var(--green-ok); }
+.prog-step.done .step-dot { background: var(--green-ok); color: #fff; }
+
+/* ---- Sticky Form Issue Banner ---- */
+.form-issue {
+  display: none;
+  background: #FEF2F2;
+  border-bottom: 2px solid var(--red-alert);
+  color: #991B1B;
+  padding: 12px 24px;
+  font-size: .88rem;
+  font-weight: 600;
+  text-align: center;
+  position: sticky;
+  top: 112px;
+  z-index: 85;
+}
+.form-issue.show { display: block; }
+
+/* ---- Main Layout ---- */
+.page-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  gap: 28px;
+  align-items: start;
+}
+.step-page { display: none; grid-column: 1 / -1; grid-template-columns: 1fr 330px; gap: 28px; align-items: start; }
+.step-page.active { display: grid; }
+.step-main { min-width: 0; }
+.step-side { position: sticky; top: 128px; }
+
+/* ---- Panels ---- */
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-family: var(--f-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel-title .num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--gold);
+  font-family: var(--f-mono);
+  font-size: .78rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.eyebrow {
+  font-family: var(--f-mono);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+}
+.hint { font-size: .83rem; color: var(--ink-soft); }
+
+.notice {
+  background: var(--gold-tint);
+  border: 1px solid rgba(200,148,31,.3);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: .85rem;
+  color: var(--ink);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.notice strong { color: var(--ink); }
+
+.section-label {
+  font-family: var(--f-mono);
+  font-size: .73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+
+/* ---- Form Elements ---- */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: .82rem; font-weight: 700; color: var(--ink); }
+.field label .req { color: var(--red-alert); }
+.field input, .field select, .field textarea {
+  padding: 10px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font-size: .92rem;
+  transition: border-color .2s;
+  width: 100%;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--gold-dark);
+  box-shadow: 0 0 0 3px rgba(243,196,87,.2);
+}
+.field textarea { resize: vertical; min-height: 76px; }
+.form-error {
+  color: var(--red-alert);
+  font-size: .84rem;
+  font-weight: 600;
+  margin-top: 8px;
+  display: none;
+}
+.form-error.show { display: block; }
+
+/* ---- Child Cards ---- */
+.child-card {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  background: #fff;
+  margin-bottom: 14px;
+}
+.child-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.child-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: .98rem;
+}
+.child-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: .78rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.child-meta { font-size: .78rem; color: var(--ink-soft); font-weight: 500; }
+.btn-remove-child {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-remove-child:hover { border-color: var(--red-alert); color: var(--red-alert); }
+.btn-add-child {
+  width: 100%;
+  padding: 12px;
+  border: 1.5px dashed rgba(18,17,16,.28);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: .9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all .2s;
+}
+.btn-add-child:hover { border-color: var(--gold-dark); background: var(--gold-tint); }
+
+/* ---- Week Selector Grid ---- */
+.week-grid { display: flex; flex-direction: column; gap: 8px; }
+.week-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #fff;
+  cursor: pointer;
+  transition: all .2s;
+  user-select: none;
+}
+.week-row:hover:not(.locked) { border-color: var(--gold-dark); }
+.week-row.selected { border-color: var(--ink); background: var(--ink); }
+.week-row.locked { opacity: .48; cursor: not-allowed; background: var(--cream-deep); }
+.week-num {
+  font-family: var(--f-mono);
+  font-size: .72rem;
+  font-weight: 700;
+  color: rgba(18,17,16,.4);
+  min-width: 44px;
+}
+.week-row.selected .week-num { color: rgba(245,241,227,.6); }
+.week-dates { flex: 1; font-weight: 700; font-size: .95rem; color: var(--ink); }
+.week-row.selected .week-dates { color: var(--gold); }
+.week-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+.week-cutoff { font-family: var(--f-mono); font-size: .7rem; color: rgba(18,17,16,.5); }
+.week-row.selected .week-cutoff { color: rgba(245,241,227,.6); }
+.week-row.locked .week-cutoff { color: var(--red-alert); font-weight: 700; }
+.week-countdown { font-family: var(--f-mono); font-size: .72rem; font-weight: 600; color: var(--sage-dark); }
+.week-row.selected .week-countdown { color: var(--gold); }
+.week-countdown.urgent { color: #B45309; }
+.week-countdown.critical { color: var(--red-alert); }
+.week-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: .82rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.week-row.selected .week-check { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+
+/* ---- Meal Builder (Day & 3 Options) ---- */
+.child-week-block { padding: 18px 22px 22px; border-bottom: 1px solid var(--line-soft); }
+.child-week-block:last-child { border-bottom: none; }
+.child-week-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.child-week-title { font-family: var(--f-display); font-size: 1.08rem; font-weight: 700; color: var(--ink); }
+.child-week-status {
+  font-family: var(--f-mono);
+  font-size: .73rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cream-deep);
+  color: var(--ink-soft);
+}
+.child-week-status.full-week { background: var(--green-bg); color: var(--green-ok); }
+
+.week-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.btn-select-all {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: .76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-select-all:hover { border-color: var(--ink); }
+.btn-select-all.primary { background: var(--ink); color: var(--gold); border-color: var(--ink); }
+
+.day-group {
+  margin-bottom: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: #fff;
+  overflow: hidden;
+}
+.day-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--cream-deep);
+  border-bottom: 1px solid var(--line-soft);
+}
+.day-group-label {
+  font-family: var(--f-mono);
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--ink);
+}
+.day-group-picked {
+  font-size: .76rem;
+  font-weight: 700;
+  color: var(--green-ok);
+}
+.meal-option-row {
+  display: grid;
+  grid-template-columns: 34px 72px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  cursor: pointer;
+  transition: background .15s;
+}
+.meal-option-row:last-child { border-bottom: none; }
+.meal-option-row:hover { background: rgba(243,196,87,.08); }
+.meal-option-row.selected { background: rgba(243,196,87,.16); }
+.meal-radio {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(18,17,16,.28);
+  display: grid;
+  place-items: center;
+  font-size: .75rem;
+  font-weight: 700;
+  background: #fff;
+}
+.meal-option-row.selected .meal-radio {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--gold);
+}
+.meal-option-row.selected .meal-radio::after { content: "✓"; }
+.meal-img-col img {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  border: 1px solid var(--line-soft);
+  display: block;
+}
+.meal-opt-tag {
+  font-family: var(--f-mono);
+  font-size: .66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--gold-dark);
+  margin-bottom: 2px;
+}
+.meal-name { font-weight: 700; font-size: .94rem; color: var(--ink); line-height: 1.25; }
+.meal-desc { font-size: .8rem; color: var(--ink-soft); margin-top: 3px; line-height: 1.4; }
+.meal-allergen {
+  display: inline-block;
+  margin-top: 5px;
+  font-family: var(--f-mono);
+  font-size: .67rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--cream);
+  border: 1px solid var(--line-soft);
+  color: var(--ink-soft);
+}
+.meal-gf-badge {
+  display: inline-block;
+  font-family: var(--f-mono);
+  font-size: .66rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--green-bg);
+  color: var(--green-ok);
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.meal-price-col { font-family: var(--f-mono); font-weight: 700; font-size: .88rem; color: var(--ink); }
+
+.week-discount-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--green-bg);
+  font-size: .85rem;
+}
+.week-discount-label { color: var(--green-ok); font-weight: 700; }
+.week-discount-amt { color: var(--green-ok); font-family: var(--f-mono); font-weight: 700; }
+
+/* ---- Summary Sidebar ---- */
+.summary-card {
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-md);
+}
+.summary-title {
+  font-family: var(--f-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.summary-empty { font-size: .86rem; color: rgba(245,241,227,.55); padding: 10px 0; }
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: .84rem;
+  padding: 6px 0;
+}
+.summary-line .s-label { color: rgba(245,241,227,.86); }
+.summary-line .s-val { font-family: var(--f-mono); font-weight: 600; color: var(--cream); white-space: nowrap; }
+.summary-discount .s-label { color: #86EFAC; }
+.summary-discount .s-val { color: #86EFAC; }
+.summary-tax .s-label { color: rgba(245,241,227,.72); }
+.summary-tax .s-val { color: var(--gold); }
+.summary-divider { border: none; border-top: 1px solid rgba(255,255,255,.12); margin: 12px 0; }
+.summary-total { display: flex; justify-content: space-between; align-items: baseline; }
+.summary-total-label { font-family: var(--f-mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: rgba(245,241,227,.65); }
+.summary-total-amt { font-family: var(--f-display); font-size: 1.6rem; font-weight: 800; color: var(--gold); }
+.summary-meta { font-family: var(--f-mono); font-size: .72rem; color: rgba(245,241,227,.5); margin-top: 4px; text-align: right; }
+
+/* ---- Buttons ---- */
+.btn-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .92rem;
+  border: none;
+  cursor: pointer;
+  transition: all .2s;
+}
+.btn-primary { background: var(--ink); color: var(--gold); }
+.btn-primary:hover { background: #262420; transform: translateY(-1px); }
+.btn-primary:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.btn-gold { background: var(--gold); color: var(--ink); }
+.btn-outline { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.btn-outline:hover { border-color: var(--ink); }
+
+/* ---- Allergy Chips ---- */
+.allergy-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.allergy-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.allergy-chip.on { background: var(--ink); color: var(--gold); border-color: var(--ink); }
+
+/* ---- Stripe Elements ---- */
+.card-fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.stripe-element-wrap {
+  padding: 12px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  transition: border-color .2s;
+}
+.stripe-element-wrap.focused { border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(243,196,87,.2); }
+.stripe-element-wrap.error { border-color: var(--red-alert); }
+.stripe-error { color: var(--red-alert); font-size: .84rem; font-weight: 600; margin-top: 10px; }
+.stripe-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-family: var(--f-mono);
+  font-size: .73rem;
+  color: var(--ink-soft);
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(243,196,87,.35);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- Success View ---- */
+.success-wrap { grid-column: 1 / -1; max-width: 680px; margin: 0 auto; width: 100%; }
+.success-hero-box {
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: var(--radius-xl);
+  padding: 36px 28px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.success-check {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--green-ok);
+  color: #fff;
+  font-size: 1.6rem;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+}
+.success-title { font-family: var(--f-display); font-size: 2rem; font-weight: 800; }
+.success-title em { font-style: normal; color: var(--gold); }
+.success-sub { color: rgba(245,241,227,.75); margin-top: 8px; font-size: .94rem; }
+.confirm-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  margin-bottom: 16px;
+}
+.confirm-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: .9rem;
+}
+.confirm-row:last-child { border-bottom: none; }
+.c-label { color: var(--ink-soft); }
+.c-val { font-weight: 700; text-align: right; }
+.confirm-total .c-val { font-family: var(--f-display); font-size: 1.2rem; color: var(--green-ok); }
+
+/* ---- Footer ---- */
+.site-footer {
+  background: var(--ink);
+  color: rgba(245,241,227,.6);
+  padding: 28px 24px;
+  margin-top: 40px;
+}
+.footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.footer-brand-row { display: flex; align-items: center; gap: 10px; }
+.footer-brand-name { font-family: var(--f-display); font-weight: 700; color: var(--cream); }
+.footer-links { display: flex; gap: 18px; font-size: .85rem; }
+.footer-links a:hover { color: var(--gold); }
+
+/* ---- Access Code Gate Modal Overlay ---- */
+.access-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(18,17,16,.88);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.access-overlay[hidden] { display: none; }
+.access-card {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: 36px 28px;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+.access-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--gold);
+  font-size: 1.5rem;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+}
+.access-title { font-family: var(--f-display); font-size: 1.55rem; font-weight: 800; color: var(--ink); }
+.access-sub { font-size: .9rem; color: var(--ink-soft); margin-top: 6px; margin-bottom: 20px; }
+.access-input {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: var(--f-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: .06em;
+  background: #fff;
+}
+.access-input:focus { outline: none; border-color: var(--gold-dark); }
+.access-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--gold);
+  font-weight: 700;
+  font-size: .95rem;
+  cursor: pointer;
+}
+.access-btn:hover { background: #262420; }
+.access-error {
+  display: none;
+  color: var(--red-alert);
+  font-size: .83rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.access-error.show { display: block; }
+.access-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-size: 1.2rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .page-wrap, .step-page.active { grid-template-columns: 1fr; }
+  .step-side { position: static; }
+}
+@media (max-width: 600px) {
+  .form-grid, .card-fields-grid { grid-template-columns: 1fr; }
+  .meal-option-row { grid-template-columns: 28px 60px 1fr; }
+  .meal-price-col { grid-column: 3; justify-self: start; }
+  .camp-hero { height: 185px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Access Code Modal Overlay -->
+<div class="access-overlay" id="access-overlay" hidden>
+  <div class="access-card">
+    <button class="access-close" onclick="dismissAccessOverlay()" aria-label="Close and go back" title="Go back">&times;</button>
+    <div class="access-icon-wrap">🔒</div>
+    <h2 class="access-title">Press27 Hot Lunch Access</h2>
+    <p class="access-sub">Please enter your Press27 family access code to view the January 2027 menu and place your hot lunch order.</p>
+    <form class="access-form" id="access-form" onsubmit="handleAccessSubmit(event); return false;">
+      <div class="access-input-wrap">
+        <input type="text" id="access-code-input" class="access-input" placeholder="ENTER ACCESS CODE" autocomplete="off" spellcheck="false" required>
+      </div>
+      <div class="access-error" id="access-error"></div>
+      <button type="submit" class="access-btn">Unlock Menu &amp; Order →</button>
+    </form>
+  </div>
+</div>
+
+<!-- Topbar -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="topbar-badge">OK KOSHER · PRESS27 HOT LUNCH</span>
+      <span>January 2027 Pilot · Mon–Thu</span>
+    </div>
+    <div class="topbar-right">
+      <a href="tel:+14244553195">(424) 455-3195</a>
+      <a href="mailto:info@thehatchkitchen.com">info@thehatchkitchen.com</a>
+    </div>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html">
+      <img class="brand-logo" src="favicon.png" alt="Hatch Kitchen">
+      <span>
+        <span class="brand-name">Hatch Kitchen</span>
+        <span class="brand-sub">PRESS27 HOT LUNCH PILOT</span>
+      </span>
+    </a>
+    <a class="nav-back" href="index.html">← Back to Hatch Kitchen</a>
+  </div>
+</header>
+
+<!-- Hero -->
+<div class="camp-hero">
+  <img class="camp-hero-img" src="images/ai-hero.jpg" alt="Hatch Kitchen Press27 hot lunches">
+  <div class="camp-hero-overlay"></div>
+  <div class="camp-hero-content">
+    <div class="camp-hero-eyebrow">January 2027 Pilot · Mon–Thu · $11/Meal</div>
+    <h1>Press27 Hot <em>Lunch.</em></h1>
+    <p class="camp-hero-sub">Fresh OK Kosher meals made daily — order single days or a full 4-day week for 10% off.</p>
+  </div>
+</div>
+
+<!-- Progress Bar -->
+<div class="progress-wrap" id="progress-wrap">
+  <div class="progress-inner">
+    <div class="prog-step active" id="prog-1" onclick="jumpToStep(1)"><span class="step-dot">1</span> Student &amp; Room</div>
+    <div class="prog-step" id="prog-2" onclick="jumpToStep(2)"><span class="step-dot">2</span> Weeks &amp; Meals</div>
+    <div class="prog-step" id="prog-3" onclick="jumpToStep(3)"><span class="step-dot">3</span> Parent Info</div>
+    <div class="prog-step" id="prog-4" onclick="jumpToStep(4)"><span class="step-dot">4</span> Review &amp; Pay</div>
+  </div>
+</div>
+
+<div class="form-issue" id="form-issue" role="alert" aria-live="assertive"></div>
+
+<!-- Main Page Area -->
+<div class="page-wrap" id="page-wrap">
+
+  <!-- Window Banner (populated by JS if before open or after trial) -->
+  <div id="window-banner-wrap" style="grid-column: 1 / -1; display:none;"></div>
+
+  <!-- STEP 1: Student(s), Room & Class -->
+  <div class="step-page active" id="step-1">
+    <div class="step-main">
+      <div class="panel">
+        <div class="panel-title"><span class="num">1</span> Student Details</div>
+        <div class="notice">
+          <strong>Press27 January 2027 Hot Lunch Pilot:</strong> Mon–Thu service (Jan 4 – Jan 28, 2027). <strong>$11.00 per meal</strong>, with an automatic <strong>10% full-week discount</strong> ($44.00 → $39.60 before 9.75% sales tax) when you order all 4 days in a week for a student.
+        </div>
+        <div id="children-list"></div>
+        <button type="button" class="btn-add-child" onclick="addChild()">+ Add Another Student</button>
+      </div>
+
+      <div class="btn-nav">
+        <span class="hint">Next: select weeks and daily meals</span>
+        <button type="button" class="btn btn-primary" onclick="goToStep(2)">Continue to Weeks &amp; Meals →</button>
+      </div>
+    </div>
+
+    <div class="step-side">
+      <div class="summary-card">
+        <div class="summary-title">Order Summary</div>
+        <div class="summary-empty" id="summary-empty">No meals selected yet.</div>
+        <div id="summary-content" style="display:none;"></div>
+        <hr class="summary-divider" id="summary-hr" style="display:none;">
+        <div id="summary-total-wrap" style="display:none;">
+          <div class="summary-total">
+            <span class="summary-total-label">Total due (incl. tax)</span>
+            <span class="summary-total-amt" id="summary-total-amt">$0.00</span>
+          </div>
+          <div class="summary-meta" id="summary-meal-count">0 meals</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Weeks & Meals -->
+  <div class="step-page" id="step-2">
+    <div class="step-main">
+      <div class="panel">
+        <div class="panel-title"><span class="num">2</span> Select Weeks (Jan 4 – Jan 28)</div>
+        <p class="hint" style="margin-bottom:14px;">Select one or more weeks to order for the month in a single checkout. Ordering opens <strong>Dec 27 at 8:00 AM PT</strong>; Week 1 closes <strong>Dec 31 at 12:00 AM PT</strong>; subsequent weeks close <strong id="cutoff-rule-label">Thursday prior at 5:00 PM PT</strong>.</p>
+        <div class="week-grid" id="week-grid"></div>
+      </div>
+
+      <div id="meal-builder"></div>
+
+      <div class="btn-nav">
+        <button type="button" class="btn btn-outline" onclick="goToStep(1)">← Back to Student Details</button>
+        <button type="button" class="btn btn-primary" onclick="goToStep(3)">Continue to Parent Info →</button>
+      </div>
+    </div>
+
+    <div class="step-side">
+      <div class="summary-card">
+        <div class="summary-title">Order Summary</div>
+        <div class="summary-empty" id="summary-empty-2">No meals selected yet.</div>
+        <div id="summary-content-2" style="display:none;"></div>
+        <hr class="summary-divider" id="summary-hr-2" style="display:none;">
+        <div id="summary-total-wrap-2" style="display:none;">
+          <div class="summary-total">
+            <span class="summary-total-label">Total due (incl. tax)</span>
+            <span class="summary-total-amt" id="summary-total-amt-2">$0.00</span>
+          </div>
+          <div class="summary-meta" id="summary-meal-count-2">0 meals</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Parent Contact Info -->
+  <div class="step-page" id="step-3">
+    <div class="step-main">
+      <div class="panel">
+        <div class="panel-title"><span class="num">3</span> Parent / Guardian Information</div>
+        <p class="hint" style="margin-bottom:16px;">Your order confirmation and receipt will be sent to this email address.</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="p-first">Parent First Name <span class="req">*</span></label>
+            <input type="text" id="p-first" placeholder="First name" autocomplete="given-name">
+          </div>
+          <div class="field">
+            <label for="p-last">Parent Last Name <span class="req">*</span></label>
+            <input type="text" id="p-last" placeholder="Last name" autocomplete="family-name">
+          </div>
+          <div class="field">
+            <label for="p-email">Contact Email <span class="req">*</span></label>
+            <input type="email" id="p-email" placeholder="parent@example.com" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="p-phone">Contact Phone Number <span class="req">*</span></label>
+            <input type="tel" id="p-phone" placeholder="(310) 555-0100" autocomplete="tel">
+          </div>
+          <div class="field full">
+            <label>Dietary / Allergy Flags (Optional)</label>
+            <div class="allergy-chips">
+              <span class="allergy-chip" data-allergy="GF option (no bun / no croutons)" onclick="this.classList.toggle('on')">GF Option (No Bun / No Croutons)</span>
+              <span class="allergy-chip" data-allergy="Dairy-Free" onclick="this.classList.toggle('on')">Dairy-Free</span>
+              <span class="allergy-chip" data-allergy="Nut Allergy" onclick="this.classList.toggle('on')">Nut Allergy</span>
+              <span class="allergy-chip" data-allergy="Egg Allergy" onclick="this.classList.toggle('on')">Egg Allergy</span>
+              <span class="allergy-chip" data-allergy="Fish Allergy" onclick="this.classList.toggle('on')">Fish Allergy</span>
+              <span class="allergy-chip" data-allergy="Soy Allergy" onclick="this.classList.toggle('on')">Soy Allergy</span>
+            </div>
+          </div>
+          <div class="field full">
+            <label for="p-notes">Special Instructions / Allergy Notes</label>
+            <textarea id="p-notes" placeholder="Specify any GF option requests (no bun / no croutons) or allergy notes…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-nav">
+        <button type="button" class="btn btn-outline" onclick="goToStep(2)">← Back to Weeks &amp; Meals</button>
+        <button type="button" class="btn btn-primary" onclick="goToStep(4)">Continue to Review &amp; Pay →</button>
+      </div>
+    </div>
+
+    <div class="step-side">
+      <div class="summary-card">
+        <div class="summary-title">Order Summary</div>
+        <div class="summary-empty" id="summary-empty-3">No meals selected yet.</div>
+        <div id="summary-content-3" style="display:none;"></div>
+        <hr class="summary-divider" id="summary-hr-3" style="display:none;">
+        <div id="summary-total-wrap-3" style="display:none;">
+          <div class="summary-total">
+            <span class="summary-total-label">Total due (incl. tax)</span>
+            <span class="summary-total-amt" id="summary-total-amt-3">$0.00</span>
+          </div>
+          <div class="summary-meta" id="summary-meal-count-3">0 meals</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Review & Pay -->
+  <div class="step-page" id="step-4">
+    <div class="step-main">
+      <div class="panel">
+        <div class="panel-title"><span class="num">4</span> Review Your Order</div>
+        <div id="review-details"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="num">🔒</span> Secure Card Payment</div>
+        <div class="notice">Encrypted and processed by <strong>Stripe</strong>. A confirmation email will be sent to you and the Hatch Kitchen team immediately after payment.</div>
+        <div class="card-fields-grid">
+          <div class="field full">
+            <label for="card-name">Name on Card <span class="req">*</span></label>
+            <input type="text" id="card-name" name="ccname" autocomplete="cc-name" placeholder="Full name on card">
+          </div>
+          <div class="field full">
+            <label>Card Number <span class="req">*</span></label>
+            <div class="stripe-element-wrap" id="card-number-element"></div>
+          </div>
+          <div class="field">
+            <label>Expiration <span class="req">*</span></label>
+            <div class="stripe-element-wrap" id="card-expiry-element"></div>
+          </div>
+          <div class="field">
+            <label>CVC <span class="req">*</span></label>
+            <div class="stripe-element-wrap" id="card-cvc-element"></div>
+          </div>
+          <div class="field full">
+            <label for="card-zip">Billing Zip Code <span class="req">*</span></label>
+            <input type="text" id="card-zip" name="postal" inputmode="numeric" autocomplete="postal-code" placeholder="90035" maxlength="10">
+          </div>
+        </div>
+        <div class="stripe-error" id="card-error"></div>
+        <div class="stripe-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Secured by Stripe · 256-Bit SSL Encrypted
+        </div>
+      </div>
+
+      <div class="btn-nav">
+        <button type="button" class="btn btn-outline" onclick="goToStep(3)">← Back to Parent Info</button>
+        <button type="button" class="btn btn-primary" id="pay-btn" onclick="submitPayment()">
+          <span id="pay-btn-text">Pay &amp; Confirm Order <span id="pay-btn-amt"></span></span>
+          <span id="pay-btn-spinner" style="display:none;"><span class="spinner"></span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="step-side">
+      <div class="summary-card">
+        <div class="summary-title">Order Summary</div>
+        <div class="summary-empty" id="summary-empty-4" style="display:none;">No meals selected yet.</div>
+        <div id="summary-content-4"></div>
+        <hr class="summary-divider" id="summary-hr-4">
+        <div id="summary-total-wrap-4">
+          <div class="summary-total">
+            <span class="summary-total-label">Total due (incl. tax)</span>
+            <span class="summary-total-amt" id="summary-total-amt-4">$0.00</span>
+          </div>
+          <div class="summary-meta" id="summary-meal-count-4">0 meals</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP SUCCESS -->
+  <div class="step-page" id="step-success">
+    <div class="success-wrap">
+      <div class="success-hero-box">
+        <div class="success-check">✓</div>
+        <div class="success-title">You&rsquo;re all <em>set!</em></div>
+        <p class="success-sub">Your Press27 Hot Lunch order is confirmed and a confirmation email is on its way.</p>
+      </div>
+
+      <div class="confirm-panel">
+        <div class="confirm-row"><span class="c-label">Payment Reference</span><span class="c-val" id="confirm-order-id">—</span></div>
+        <div class="confirm-row"><span class="c-label">Parent / Guardian</span><span class="c-val" id="confirm-name">—</span></div>
+        <div class="confirm-row"><span class="c-label">Students</span><span class="c-val" id="confirm-children">—</span></div>
+        <div class="confirm-row"><span class="c-label">Weeks Ordered</span><span class="c-val" id="confirm-weeks">—</span></div>
+        <div class="confirm-row"><span class="c-label">Total Meals</span><span class="c-val" id="confirm-meals">—</span></div>
+        <div class="confirm-row"><span class="c-label">Subtotal</span><span class="c-val" id="confirm-subtotal">—</span></div>
+        <div class="confirm-row"><span class="c-label">10% Full-Week Discount</span><span class="c-val" id="confirm-discount">—</span></div>
+        <div class="confirm-row"><span class="c-label">Sales Tax (9.75%)</span><span class="c-val" id="confirm-tax">—</span></div>
+        <div class="confirm-row confirm-total"><span class="c-label">Total Paid</span><span class="c-val" id="confirm-total">—</span></div>
+      </div>
+
+      <div style="text-align:center;">
+        <a class="btn btn-primary" href="index.html">Return to Hatch Kitchen</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand-row">
+      <img src="favicon.png" alt="Hatch Kitchen" style="width:28px;height:28px;border-radius:50%;">
+      <span class="footer-brand-name">Hatch Kitchen</span>
+      <span style="color:rgba(245,241,227,.3); font-size:.78rem;">— Press27 Hot Lunch Pilot</span>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="menu.html">Menu</a>
+      <a href="catering.html">Catering</a>
+      <a href="tel:+14244553195">(424) 455-3195</a>
+    </div>
+    <span style="font-size:.78rem; color:rgba(245,241,227,.3);">© <span id="footer-year">2026</span> Hatch Kitchen. OK Kosher Certified.</span>
+  </div>
+</footer>
+
+<script>
+/* ================================================================
+   HATCH KITCHEN — Press27 Hot Lunch Pilot JS
+   ================================================================ */
+'use strict';
+
+const STRIPE_PK = 'pk_live_51TWjEHHMqcxiN2xT842JWnIIIZee7ZxpUBh0hPDvaKgtnovvbhbW5kPG7YKiclZilDOPLTIQDew0iKEIr8qqiVGq00rSvNtj7P';
+const PAYMENT_ENDPOINT = '/api/create-payment-intent';
+const NOTIFY_ENDPOINT  = '/api/notify-order';
+
+// ---------------------------------------------------------------
+// PRICING, TAX & CUTOFF CONFIGURATION (America/Los_Angeles PST)
+// ---------------------------------------------------------------
+const MEAL_PRICE          = 11.00;
+const FULL_WEEK_DISC_RATE = 0.10;    // 10% off when all 4 days (Mon-Thu) of a week are selected for a child
+const SALES_TAX_RATE      = 0.0975;  // 9.75% sales tax on (subtotal - discount)
+
+// Trial ordering window (America/Los_Angeles, PST UTC-8)
+const TRIAL_OPEN_AT    = new Date('2026-12-27T08:00:00-08:00');
+const INITIAL_CLOSE_AT = new Date('2026-12-31T00:00:00-08:00');
+
+// Weekly cutoff toggle per Elan's latest email vs earlier email:
+// 'thursday_5pm'  = Thursday prior at 5:00 PM PT (Elan's latest update)
+// 'wednesday_9pm' = Wednesday prior at 9:00 PM PT (earlier email option)
+const WEEKLY_CUTOFF_MODE = 'thursday_5pm';
+
+function getWeeklyCutoffDate(weekStartStr, isWeek1) {
+  if (isWeek1) return INITIAL_CLOSE_AT;
+  // weekStartStr is Monday YYYY-MM-DD
+  const mon = new Date(`${weekStartStr}T00:00:00-08:00`);
+  const daysBack = WEEKLY_CUTOFF_MODE === 'wednesday_9pm' ? 5 : 4; // Thu prior = Mon - 4d; Wed prior = Mon - 5d
+  const cutoff = new Date(mon.getTime() - daysBack * 86400000);
+  const hh = WEEKLY_CUTOFF_MODE === 'wednesday_9pm' ? '21:00:00' : '17:00:00';
+  const y = cutoff.getUTCFullYear();
+  const m = String(cutoff.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(cutoff.getUTCDate()).padStart(2, '0');
+  // Use PST offset directly on the local calendar day of mon minus daysBack
+  const [yr, mo, dy] = weekStartStr.split('-').map(Number);
+  const baseUtc = new Date(Date.UTC(yr, mo - 1, dy - daysBack));
+  const cy = baseUtc.getUTCFullYear();
+  const cm = String(baseUtc.getUTCMonth() + 1).padStart(2, '0');
+  const cd = String(baseUtc.getUTCDate()).padStart(2, '0');
+  return new Date(`${cy}-${cm}-${cd}T${hh}-08:00`);
+}
+
+function getWeeklyCutoffLabel(weekStartStr, isWeek1) {
+  if (isWeek1) return 'Dec 31, 12:00 AM PT';
+  const [yr, mo, dy] = weekStartStr.split('-').map(Number);
+  const daysBack = WEEKLY_CUTOFF_MODE === 'wednesday_9pm' ? 5 : 4;
+  const dt = new Date(Date.UTC(yr, mo - 1, dy - daysBack));
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dayName = WEEKLY_CUTOFF_MODE === 'wednesday_9pm' ? 'Wed' : 'Thu';
+  const timeStr = WEEKLY_CUTOFF_MODE === 'wednesday_9pm' ? '9:00 PM' : '5:00 PM';
+  return `${dayName} ${months[dt.getUTCMonth()]} ${dt.getUTCDate()}, ${timeStr} PT`;
+}
+
+// ---------------------------------------------------------------
+// MANDATORY ROOM & CLASS LISTS
+// ---------------------------------------------------------------
+const ROOM_OPTIONS = [
+  'Anavim 103',
+  'Tutim 101',
+  'Tzabim 106',
+  'Devorim 105',
+  'Tziporim 104',
+  'Mad’anim 107',
+  'Nitzanim 109',
+  'Kochvim 108',
+  'Prachim 110',
+  'N/A'
+];
+
+const CLASS_OPTIONS = [
+  'Kindergarten Frogs, Ducks',
+  '1st Grade 1A, 1B',
+  '2nd Grade 2A, 2B',
+  '3rd Grade 3A, 3B',
+  '4th Grade 4A, 4B',
+  '5th Grade 5A, 5B',
+  '6th',
+  '7th',
+  '8th',
+  'N/A'
+];
+
+// ---------------------------------------------------------------
+// MENU DATA — Extracted from JANUARY HOT LUNCH PILOT SCHEUDLE (2).xlsx
+// Tab 1: MEAL SCHEDULE (Mon–Thu, Week 4 repeats Week 1 rotation)
+// Tab 2: MEAL DESCRIPTION WITH PHOTOS (24 embedded images in images/press27/)
+// ---------------------------------------------------------------
+const WEEKS = [
+  {
+    label: 'Week 1',
+    dates: 'Jan 4 – Jan 7, 2027',
+    startDate: '2027-01-04',
+    cutoff: getWeeklyCutoffLabel('2027-01-04', true),
+    cutoffDate: getWeeklyCutoffDate('2027-01-04', true),
+    days: [
+      {
+        day: 'Mon · Jan 4',
+        options: [
+          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', allergens: 'Fish, Egg, Soy (ranch)', gf: 'GF', img: 'images/press27/image23.png' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/press27/image18.jpg' },
+          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/press27/image19.jpg' },
+        ]
+      },
+      {
+        day: 'Tue · Jan 5',
+        options: [
+          { name: 'Pasta with beef bolognese', desc: 'Rotini with beef Bolognese sauce.', allergens: 'Wheat', gf: '', img: 'images/press27/image3.jpg' },
+          { name: 'Chicken Caesar salad', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing.', allergens: 'Wheat (croutons), Egg', gf: '', img: 'images/press27/image1.jpg' },
+          { name: 'Ground taco beef over rice and beans (GF)', desc: 'Seasoned ground taco beef with white rice and black beans.', allergens: 'Gluten-Free', gf: 'GF', img: 'images/press27/image2.jpg' },
+        ]
+      },
+      {
+        day: 'Wed · Jan 6',
+        options: [
+          { name: 'Steak and rice bowl (GF)', desc: 'Steak over white rice with black beans and grilled onions, served with fresh veggie sticks and ranch on the side.', allergens: 'Egg, Soy (ranch)', gf: 'GF', img: 'images/press27/image7.jpg' },
+          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/press27/image21.jpg' },
+          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini and shredded chicken with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/press27/image10.jpg' },
+        ]
+      },
+      {
+        day: 'Thu · Jan 7',
+        options: [
+          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/press27/image16.jpg' },
+          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger and tater tots with fresh fruit and ranch on the side.', allergens: 'Wheat (bun; GF option no bun), Egg, Soy (ranch)', gf: 'GF option no bun', img: 'images/press27/image17.jpg' },
+          { name: 'Chicken nuggets & tater tots', desc: 'Chicken nuggets and tater tots with fresh fruit and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/press27/image14.jpg' },
+        ]
+      }
+    ]
+  },
+  {
+    label: 'Week 2',
+    dates: 'Jan 11 – Jan 14, 2027',
+    startDate: '2027-01-11',
+    cutoff: getWeeklyCutoffLabel('2027-01-11', false),
+    cutoffDate: getWeeklyCutoffDate('2027-01-11', false),
+    days: [
+      {
+        day: 'Mon · Jan 11',
+        options: [
+          { name: 'Teriyaki salmon and rice bowl (GF)', desc: 'Teriyaki salmon over white rice with fresh veggie sticks and ranch on the side.', allergens: 'Fish, Soy, Sesame, Egg (ranch)', gf: 'GF', img: 'images/press27/image13.jpg' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/press27/image18.jpg' },
+          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/press27/image19.jpg' },
+        ]
+      },
+      {
+        day: 'Tue · Jan 12',
+        options: [
+          { name: 'Pasta with meatballs', desc: 'Rotini and meatballs with marinara sauce.', allergens: 'Wheat', gf: '', img: 'images/press27/image11.jpg' },
+          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', allergens: 'Wheat (croutons; GF option no croutons), Egg', gf: 'GF option no croutons', img: 'images/press27/image1.jpg' },
+          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', allergens: 'Wheat', gf: '', img: 'images/press27/image24.png' },
+        ]
+      },
+      {
+        day: 'Wed · Jan 13',
+        options: [
+          { name: 'BBQ chicken and rice bowl (GF)', desc: 'BBQ chicken over white rice with black beans.', allergens: 'Soy (BBQ glaze)', gf: 'GF', img: 'images/press27/image5.jpg' },
+          { name: 'Chicken sausage patties (GF)', desc: 'Chicken sausage patties with potato wedges and sautéed mixed vegetables.', allergens: 'Gluten-Free', gf: 'GF', img: 'images/press27/image15.jpg' },
+          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', allergens: 'Wheat (bun; GF option no bun)', gf: 'GF option no bun', img: 'images/press27/image20.jpg' },
+        ]
+      },
+      {
+        day: 'Thu · Jan 14',
+        options: [
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', allergens: 'Fish, Egg, Soy (ranch)', gf: 'GF', img: 'images/press27/image23.png' },
+          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', allergens: 'Wheat (bun; GF option no bun)', gf: 'GF option no bun', img: 'images/press27/image20.jpg' },
+          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak over white rice with black beans and grilled onions.', allergens: 'Gluten-Free', gf: 'GF', img: 'images/press27/image6.jpg' },
+        ]
+      }
+    ]
+  },
+  {
+    label: 'Week 3',
+    dates: 'Jan 18 – Jan 21, 2027',
+    startDate: '2027-01-18',
+    cutoff: getWeeklyCutoffLabel('2027-01-18', false),
+    cutoffDate: getWeeklyCutoffDate('2027-01-18', false),
+    days: [
+      {
+        day: 'Mon · Jan 18',
+        options: [
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', allergens: 'Fish, Egg, Soy (ranch)', gf: 'GF', img: 'images/press27/image23.png' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/press27/image18.jpg' },
+          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/press27/image19.jpg' },
+        ]
+      },
+      {
+        day: 'Tue · Jan 19',
+        options: [
+          { name: 'Rotini pasta with shredded chicken and sautéed vegetables', desc: 'Plain rotini with shredded chicken and a peas, carrots, and green beans medley.', allergens: 'Wheat', gf: '', img: 'images/press27/image22.jpg' },
+          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', allergens: 'Wheat (croutons; GF option no croutons), Egg', gf: 'GF option no croutons', img: 'images/press27/image1.jpg' },
+          { name: 'Chicken sausage patties (GF)', desc: 'Chicken sausage patties with potato wedges and sautéed mixed vegetables.', allergens: 'Gluten-Free', gf: 'GF', img: 'images/press27/image15.jpg' },
+        ]
+      },
+      {
+        day: 'Wed · Jan 20',
+        options: [
+          { name: 'Teriyaki chicken and rice bowl', desc: 'Teriyaki chicken over white rice with chopped salad and ranch on the side.', allergens: 'Soy, Sesame, Wheat (teriyaki), Egg (ranch)', gf: '', img: 'images/press27/image8.jpg' },
+          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with chopped salad and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/press27/image4.jpg' },
+          { name: 'Ground taco beef over rice and beans (GF)', desc: 'Seasoned ground taco beef, white rice, and black beans with chopped salad and ranch on the side.', allergens: 'Egg, Soy (ranch)', gf: 'GF', img: 'images/press27/image12.jpg' },
+        ]
+      },
+      {
+        day: 'Thu · Jan 21',
+        options: [
+          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger and tater tots with fresh fruit and ranch on the side.', allergens: 'Wheat (bun; GF option no bun), Egg, Soy (ranch)', gf: 'GF option no bun', img: 'images/press27/image17.jpg' },
+          { name: 'Chicken nuggets & tater tots', desc: 'Chicken nuggets and tater tots with fresh fruit and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/press27/image14.jpg' },
+          { name: 'Pasta Bolognese', desc: 'Rotini with beef bolognese sauce, fresh fruit and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/press27/image9.jpg' },
+        ]
+      }
+    ]
+  },
+  {
+    label: 'Week 4 (Trial Ends Jan 28)',
+    dates: 'Jan 25 – Jan 28, 2027',
+    startDate: '2027-01-25',
+    cutoff: getWeeklyCutoffLabel('2027-01-25', false),
+    cutoffDate: getWeeklyCutoffDate('2027-01-25', false),
+    days: [
+      {
+        day: 'Mon · Jan 25',
+        options: [
+          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', allergens: 'Fish, Egg, Soy (ranch)', gf: 'GF', img: 'images/press27/image23.png' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/press27/image18.jpg' },
+          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/press27/image19.jpg' },
+        ]
+      },
+      {
+        day: 'Tue · Jan 26',
+        options: [
+          { name: 'Pasta Bolognese', desc: 'Rotini with beef Bolognese sauce.', allergens: 'Wheat', gf: '', img: 'images/press27/image3.jpg' },
+          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', allergens: 'Wheat (croutons; GF option no croutons), Egg', gf: 'GF option no croutons', img: 'images/press27/image1.jpg' },
+          { name: 'Ground taco beef over rice and beans (GF)', desc: 'Seasoned ground taco beef with white rice and black beans.', allergens: 'Gluten-Free', gf: 'GF', img: 'images/press27/image2.jpg' },
+        ]
+      },
+      {
+        day: 'Wed · Jan 27',
+        options: [
+          { name: 'Steak and rice bowl (GF)', desc: 'Steak over white rice with black beans and grilled onions, served with fresh veggie sticks and ranch on the side.', allergens: 'Egg, Soy (ranch)', gf: 'GF', img: 'images/press27/image7.jpg' },
+          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/press27/image21.jpg' },
+          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini and shredded chicken with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/press27/image10.jpg' },
+        ]
+      },
+      {
+        day: 'Thu · Jan 28',
+        options: [
+          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/press27/image16.jpg' },
+          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', allergens: 'Wheat (bun; GF option no bun)', gf: 'GF option no bun', img: 'images/press27/image20.jpg' },
+          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', allergens: 'Wheat', gf: '', img: 'images/press27/image24.png' },
+        ]
+      }
+    ]
+  }
+];
+
+// ---------------------------------------------------------------
+// STATE & ACCESS GATE
+// ---------------------------------------------------------------
+let children = [];      // [{ id, firstName, lastName, age, room, className }]
+let selections = {};    // { childId: { weekIdx: { dayIdx: optIdx|null } } }
+let parentInfo = {};
+let currentStep = 1;
+let nextChildId = 1;
+let stripe, cardNumberEl, cardExpiryEl, cardCvcEl, cardMounted = false;
+
+const REQUIRED_ACCESS_CODE = 'Press27';
+const ACCESS_STORAGE_KEY   = 'press27_access_granted';
+const ACCESS_CODE_KEY      = 'press27_access_code'; // sent to the server, which re-checks it
+
+function dismissAccessOverlay() {
+  if (document.referrer && document.referrer !== window.location.href) {
+    history.back();
+  } else {
+    window.location.href = 'index.html';
+  }
+}
+
+function checkAccessGate() {
+  const overlay = document.getElementById('access-overlay');
+  if (!overlay) return;
+  const isGranted = sessionStorage.getItem(ACCESS_STORAGE_KEY) === 'true' && !!sessionStorage.getItem(ACCESS_CODE_KEY);
+  if (isGranted) {
+    overlay.hidden = true;
+  } else {
+    overlay.hidden = false;
+    setTimeout(() => document.getElementById('access-code-input')?.focus(), 120);
+  }
+}
+
+function handleAccessSubmit(e) {
+  if (e) e.preventDefault();
+  const input = document.getElementById('access-code-input');
+  const errEl = document.getElementById('access-error');
+  if (!input) return false;
+  const entered = input.value.trim().toLowerCase();
+  if (entered === REQUIRED_ACCESS_CODE.toLowerCase()) {
+    sessionStorage.setItem(ACCESS_STORAGE_KEY, 'true');
+    sessionStorage.setItem(ACCESS_CODE_KEY, input.value.trim());
+    const overlay = document.getElementById('access-overlay');
+    if (overlay) overlay.hidden = true;
+    if (errEl) { errEl.textContent = ''; errEl.classList.remove('show'); }
+  } else {
+    if (errEl) {
+      errEl.textContent = 'Incorrect access code — please try again.';
+      errEl.classList.add('show');
+    }
+    input.select();
+    input.focus();
+  }
+  return false;
+}
+
+function isOrderingWindowOpen() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('test_open') === '1') return true;
+  return new Date() >= TRIAL_OPEN_AT;
+}
+
+function checkTrialWindowBanner() {
+  const wrap = document.getElementById('window-banner-wrap');
+  if (!wrap) return;
+  const now = new Date();
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('test_open') === '1') return;
+  if (now < TRIAL_OPEN_AT) {
+    wrap.style.display = 'block';
+    wrap.innerHTML = `<div class="notice" style="margin-bottom:0;">
+      <strong>Ordering Opens Sunday, December 27, 2026 at 8:00 AM PT:</strong> You can preview the January 2027 menu below. Checkout will unlock automatically on Dec 27 at 8:00 AM PT.
+    </div>`;
+  }
+}
+
+// ---------------------------------------------------------------
+// INIT
+// ---------------------------------------------------------------
+document.addEventListener('DOMContentLoaded', () => {
+  checkAccessGate();
+  checkTrialWindowBanner();
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+  const cutoffLbl = document.getElementById('cutoff-rule-label');
+  if (cutoffLbl) {
+    cutoffLbl.textContent = WEEKLY_CUTOFF_MODE === 'wednesday_9pm'
+      ? 'Wednesday prior at 9:00 PM PT'
+      : 'Thursday prior at 5:00 PM PT';
+  }
+
+  addChild();
+  buildWeekGrid();
+
+  if (STRIPE_PK && !STRIPE_PK.includes('YOUR_')) {
+    stripe = Stripe(STRIPE_PK);
+    const elements = stripe.elements({
+      fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap' }]
+    });
+    const stripeStyle = {
+      base: { fontFamily: '"Hanken Grotesk", sans-serif', fontSize: '15px', color: '#121110', '::placeholder': { color: '#a8a59e' } },
+      invalid: { color: '#B91C1C' }
+    };
+    cardNumberEl = elements.create('cardNumber', { style: stripeStyle, showIcon: true });
+    cardExpiryEl = elements.create('cardExpiry', { style: stripeStyle });
+    cardCvcEl    = elements.create('cardCvc', { style: stripeStyle });
+
+    [
+      [cardNumberEl, 'card-number-element'],
+      [cardExpiryEl, 'card-expiry-element'],
+      [cardCvcEl, 'card-cvc-element']
+    ].forEach(([el, id]) => {
+      el.on('focus', () => document.getElementById(id)?.classList.add('focused'));
+      el.on('blur',  () => document.getElementById(id)?.classList.remove('focused'));
+      el.on('change', e => {
+        const err = document.getElementById('card-error');
+        const box = document.getElementById(id);
+        if (e.error) { box?.classList.add('error'); if (err) err.textContent = e.error.message; }
+        else { box?.classList.remove('error'); if (err) err.textContent = ''; }
+      });
+    });
+  }
+});
+
+function mountStripeElements() {
+  if (cardMounted || !cardNumberEl) return;
+  cardNumberEl.mount('#card-number-element');
+  cardExpiryEl.mount('#card-expiry-element');
+  cardCvcEl.mount('#card-cvc-element');
+  cardMounted = true;
+}
+
+// ---------------------------------------------------------------
+// FORM ISSUE BANNER & NAVIGATION
+// ---------------------------------------------------------------
+function notifyFormIssue(message, focusSelector) {
+  const banner = document.getElementById('form-issue');
+  if (banner) {
+    banner.textContent = message;
+    banner.classList.add('show');
+  }
+  if (focusSelector) {
+    const el = document.querySelector(focusSelector);
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
+  }
+}
+function clearFormIssue() {
+  const banner = document.getElementById('form-issue');
+  if (banner) { banner.textContent = ''; banner.classList.remove('show'); }
+}
+
+function goToStep(step) {
+  if (step === 2 && currentStep === 1 && !validateStep1()) return;
+  if (step === 3 && !validateStep2()) return;
+  if (step === 4 && !validateStep3()) return;
+
+  currentStep = step;
+  clearFormIssue();
+  document.querySelectorAll('.step-page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`step-${step}`).classList.add('active');
+
+  for (let i = 1; i <= 4; i++) {
+    const prog = document.getElementById(`prog-${i}`);
+    if (!prog) continue;
+    prog.classList.toggle('active', i === step);
+    prog.classList.toggle('done', i < step);
+  }
+
+  if (step === 2) renderMealBuilder();
+  if (step === 4) { buildReview(); mountStripeElements(); }
+  renderSummary();
+  window.scrollTo({ top: 180, behavior: 'smooth' });
+}
+
+function jumpToStep(target) {
+  if (target < currentStep) goToStep(target);
+  else if (target === currentStep + 1) goToStep(target);
+}
+
+// ---------------------------------------------------------------
+// CHILDREN MANAGEMENT
+// ---------------------------------------------------------------
+function addChild() {
+  const id = nextChildId++;
+  children.push({ id, firstName: '', lastName: '', age: '', room: '', className: '' });
+  selections[id] = {};
+  renderChildren();
+}
+
+function removeChild(id) {
+  if (children.length <= 1) return;
+  children = children.filter(c => c.id !== id);
+  delete selections[id];
+  renderChildren();
+  renderMealBuilder();
+  renderSummary();
+}
+
+function updateChildField(id, field, val) {
+  const c = children.find(x => x.id === id);
+  if (!c) return;
+  c[field] = val;
+  const card = document.getElementById(`child-card-${id}`);
+  if (card) {
+    const meta = card.querySelector('.child-meta');
+    if (meta) {
+      const parts = [c.age ? `Age ${c.age}` : '', c.room, c.className].filter(Boolean);
+      meta.textContent = parts.length ? parts.join(' · ') : 'Enter details below';
+    }
+    const nameTitle = card.querySelector('.child-title-name');
+    if (nameTitle) {
+      const full = `${c.firstName} ${c.lastName}`.trim();
+      nameTitle.textContent = full || `Student ${children.indexOf(c) + 1}`;
+    }
+  }
+  renderSummary();
+}
+
+function renderChildren() {
+  const list = document.getElementById('children-list');
+  list.innerHTML = children.map((c, idx) => {
+    const fullName = `${c.firstName} ${c.lastName}`.trim();
+    const metaParts = [c.age ? `Age ${c.age}` : '', c.room, c.className].filter(Boolean);
+    return `
+      <div class="child-card" id="child-card-${c.id}">
+        <div class="child-card-head">
+          <div class="child-badge">
+            <div class="child-avatar">${idx + 1}</div>
+            <div>
+              <div class="child-title-name">${fullName || `Student ${idx + 1}`}</div>
+              <div class="child-meta">${metaParts.length ? metaParts.join(' · ') : 'Enter details below'}</div>
+            </div>
+          </div>
+          ${children.length > 1 ? `<button type="button" class="btn-remove-child" onclick="removeChild(${c.id})">Remove</button>` : ''}
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="child-first-${c.id}">Child First Name <span class="req">*</span></label>
+            <input type="text" id="child-first-${c.id}" value="${escAttr(c.firstName)}" placeholder="First name" oninput="updateChildField(${c.id},'firstName',this.value)">
+          </div>
+          <div class="field">
+            <label for="child-last-${c.id}">Child Last Name <span class="req">*</span></label>
+            <input type="text" id="child-last-${c.id}" value="${escAttr(c.lastName)}" placeholder="Last name" oninput="updateChildField(${c.id},'lastName',this.value)">
+          </div>
+          <div class="field">
+            <label for="child-age-${c.id}">Child's Age <span class="req">*</span></label>
+            <input type="number" id="child-age-${c.id}" min="3" max="18" value="${escAttr(c.age)}" placeholder="e.g. 8" oninput="updateChildField(${c.id},'age',this.value)">
+          </div>
+          <div class="field">
+            <label for="child-room-${c.id}">Room Number <span class="req">*</span></label>
+            <select id="child-room-${c.id}" onchange="updateChildField(${c.id},'room',this.value)">
+              <option value="">Select room…</option>
+              ${ROOM_OPTIONS.map(r => `<option value="${escAttr(r)}" ${c.room === r ? 'selected' : ''}>${r}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field full">
+            <label for="child-class-${c.id}">Class <span class="req">*</span></label>
+            <select id="child-class-${c.id}" onchange="updateChildField(${c.id},'className',this.value)">
+              <option value="">Select class…</option>
+              ${CLASS_OPTIONS.map(cl => `<option value="${escAttr(cl)}" ${c.className === cl ? 'selected' : ''}>${cl}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function escAttr(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ---------------------------------------------------------------
+// WEEK GRID & MEAL BUILDER
+// ---------------------------------------------------------------
+function buildWeekGrid() {
+  const grid = document.getElementById('week-grid');
+  const now  = new Date();
+
+  grid.innerHTML = WEEKS.map((w, i) => {
+    const locked = now > w.cutoffDate;
+    const msLeft = w.cutoffDate - now;
+    const daysLeft = Math.floor(msLeft / 86400000);
+    const hoursLeft = Math.floor((msLeft % 86400000) / 3600000);
+    let countdown = '', cdClass = '';
+    if (!locked) {
+      if (daysLeft > 2) { countdown = `${daysLeft}d left to order`; }
+      else if (daysLeft >= 1) { countdown = `${daysLeft}d ${hoursLeft}h left`; cdClass = 'urgent'; }
+      else { countdown = `${Math.max(0, hoursLeft)}h left — order soon!`; cdClass = 'critical'; }
+    }
+    return `
+      <div class="week-row ${locked ? 'locked' : ''}" id="week-row-${i}" onclick="${locked ? '' : `toggleWeek(${i})`}">
+        <div class="week-num">WK ${i + 1}</div>
+        <div class="week-dates">${w.label}<br><span style="font-weight:500;font-size:.82rem;color:inherit;opacity:.75;">${w.dates} · Mon–Thu</span></div>
+        <div class="week-right">
+          <span class="week-cutoff">Cutoff: ${w.cutoff}</span>
+          ${locked ? '<span class="week-countdown critical">Closed</span>' : `<span class="week-countdown ${cdClass}">${countdown}</span>`}
+        </div>
+        <div class="week-check">${locked ? '🔒' : ''}</div>
+      </div>`;
+  }).join('');
+}
+
+function toggleWeek(weekIdx) {
+  const row = document.getElementById(`week-row-${weekIdx}`);
+  const isSelected = row.classList.contains('selected');
+  row.classList.toggle('selected');
+  row.querySelector('.week-check').textContent = isSelected ? '' : '✓';
+  if (isSelected) {
+    children.forEach(c => { if (selections[c.id]) selections[c.id][weekIdx] = {}; });
+  }
+  renderMealBuilder();
+  renderSummary();
+}
+
+function getSelectedWeeks() {
+  return WEEKS.map((_, i) => i).filter(i => document.getElementById(`week-row-${i}`)?.classList.contains('selected'));
+}
+
+function renderMealBuilder() {
+  const builder  = document.getElementById('meal-builder');
+  const selWeeks = getSelectedWeeks();
+  if (!selWeeks.length || !children.length) {
+    builder.innerHTML = '';
+    return;
+  }
+
+  builder.innerHTML = children.map((child, ci) => {
+    const childName = `${child.firstName} ${child.lastName}`.trim() || `Student ${ci + 1}`;
+    return `
+      <div class="panel" style="padding:0;overflow:hidden;margin-bottom:20px;">
+        <div style="padding:18px 22px 14px;background:var(--paper);border-bottom:1px solid var(--line-soft);">
+          <div class="panel-title" style="margin-bottom:0;">
+            <span class="num">${ci + 1}</span>
+            ${escAttr(childName)} <span class="hint" style="font-weight:500;">(${escAttr(child.room)} · ${escAttr(child.className)})</span>
+          </div>
+        </div>
+        ${selWeeks.map(wi => renderChildWeek(child, wi)).join('')}
+      </div>`;
+  }).join('');
+}
+
+function renderChildWeek(child, wi) {
+  const week = WEEKS[wi];
+  if (!selections[child.id][wi]) selections[child.id][wi] = {};
+  const sel = selections[child.id][wi];
+  const count = Object.values(sel).filter(v => v !== null && v !== undefined).length;
+  const isFullWeek = count === 4;
+  const weekSubtotal = count * MEAL_PRICE;
+  const weekDiscount = isFullWeek ? Math.round(weekSubtotal * FULL_WEEK_DISC_RATE * 100) / 100 : 0;
+
+  return `
+    <div class="child-week-block" id="cwb-${child.id}-${wi}">
+      <div class="child-week-header">
+        <span class="child-week-title">${week.label} · ${week.dates}</span>
+        <span class="child-week-status ${isFullWeek ? 'full-week' : ''}">
+          ${count}/4 days${isFullWeek ? ' 🎉 10% Full-Week Discount!' : ''}
+        </span>
+      </div>
+      <div class="week-actions-row">
+        <button type="button" class="btn-select-all primary" onclick="selectOptionAllDays(${child.id},${wi},0)">Quick Pick: Option 1 All 4 Days</button>
+        <button type="button" class="btn-select-all" onclick="clearAllDays(${child.id},${wi})">Clear Week</button>
+      </div>
+      ${week.days.map((d, di) => {
+        const pickedOpt = sel[di];
+        return `
+          <div class="day-group">
+            <div class="day-group-head">
+              <span class="day-group-label">${d.day}</span>
+              <span class="day-group-picked">${pickedOpt !== null && pickedOpt !== undefined ? `Selected: Option ${pickedOpt + 1}` : 'Optional — pick 1 or skip'}</span>
+            </div>
+            ${d.options.map((opt, oi) => {
+              const isSel = pickedOpt === oi;
+              return `
+                <div class="meal-option-row ${isSel ? 'selected' : ''}" onclick="toggleMealOption(${child.id},${wi},${di},${oi})">
+                  <div class="meal-radio"></div>
+                  <div class="meal-img-col"><img src="${opt.img}" alt="${escAttr(opt.name)}" loading="lazy"></div>
+                  <div class="meal-info-col">
+                    <div class="meal-opt-tag">Hatch Option ${oi + 1}</div>
+                    <div class="meal-name">
+                      ${escAttr(opt.name)}
+                      ${opt.gf ? `<span class="meal-gf-badge">${escAttr(opt.gf)}</span>` : ''}
+                    </div>
+                    <div class="meal-desc">${escAttr(opt.desc)}</div>
+                    <span class="meal-allergen">Allergens: ${escAttr(opt.allergens)}</span>
+                  </div>
+                  <div class="meal-price-col">$${MEAL_PRICE.toFixed(2)}</div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }).join('')}
+      ${isFullWeek ? `
+        <div class="week-discount-row">
+          <span class="week-discount-label">🎁 10% Full-Week Discount (4/4 days · $${weekSubtotal.toFixed(2)} → $${(weekSubtotal - weekDiscount).toFixed(2)} before tax)</span>
+          <span class="week-discount-amt">-$${weekDiscount.toFixed(2)}</span>
+        </div>` : ''}
+    </div>`;
+}
+
+function toggleMealOption(childId, wi, di, oi) {
+  if (!selections[childId][wi]) selections[childId][wi] = {};
+  if (selections[childId][wi][di] === oi) {
+    delete selections[childId][wi][di];
+  } else {
+    selections[childId][wi][di] = oi;
+  }
+  renderMealBuilder();
+  renderSummary();
+}
+
+function selectOptionAllDays(childId, wi, oi) {
+  if (!selections[childId][wi]) selections[childId][wi] = {};
+  WEEKS[wi].days.forEach((_, di) => { selections[childId][wi][di] = oi; });
+  renderMealBuilder();
+  renderSummary();
+}
+
+function clearAllDays(childId, wi) {
+  selections[childId][wi] = {};
+  renderMealBuilder();
+  renderSummary();
+}
+
+// ---------------------------------------------------------------
+// TOTALS, DISCOUNT & 9.75% SALES TAX
+// ---------------------------------------------------------------
+function computeTotals() {
+  let subtotal = 0, discount = 0, totalMeals = 0;
+  const lines = [];
+
+  children.forEach((child, ci) => {
+    const childName = `${child.firstName} ${child.lastName}`.trim() || `Student ${ci + 1}`;
+    const childSel = selections[child.id] || {};
+    Object.entries(childSel).forEach(([wiStr, daysObj]) => {
+      const wi = parseInt(wiStr, 10);
+      const week = WEEKS[wi];
+      if (!week) return;
+      const pickedDays = Object.entries(daysObj)
+        .filter(([, oi]) => oi !== null && oi !== undefined)
+        .sort(([a], [b]) => Number(a) - Number(b));
+      const count = pickedDays.length;
+      if (!count) return;
+
+      const amt = Math.round(count * MEAL_PRICE * 100) / 100;
+      const isFullWeek = count === 4;
+      const disc = isFullWeek ? Math.round(amt * FULL_WEEK_DISC_RATE * 100) / 100 : 0;
+
+      totalMeals += count;
+      subtotal = Math.round((subtotal + amt) * 100) / 100;
+      discount = Math.round((discount + disc) * 100) / 100;
+
+      const dayDetails = pickedDays.map(([diStr, oi]) => {
+        const d = week.days[Number(diStr)];
+        const opt = d.options[oi];
+        return `${d.day}: ${opt.name}`;
+      });
+
+      lines.push({
+        label: `${childName} — ${week.label}`,
+        meals: count,
+        amount: amt,
+        discount: disc,
+        weekLabel: week.dates,
+        dayDetails,
+      });
+    });
+  });
+
+  const netSubtotal = Math.round((subtotal - discount) * 100) / 100;
+  const tax = Math.round(netSubtotal * SALES_TAX_RATE * 100) / 100;
+  const total = Math.round((netSubtotal + tax) * 100) / 100;
+
+  return { subtotal, discount, netSubtotal, tax, total, totalMeals, lines };
+}
+
+function renderSummary() {
+  const { subtotal, discount, netSubtotal, tax, total, totalMeals, lines } = computeTotals();
+
+  ['', '-2', '-3', '-4'].forEach(suffix => {
+    const emptyEl   = document.getElementById(`summary-empty${suffix}`);
+    const contentEl = document.getElementById(`summary-content${suffix}`);
+    const hrEl      = document.getElementById(`summary-hr${suffix}`);
+    const totalWrap = document.getElementById(`summary-total-wrap${suffix}`);
+    const totalAmt  = document.getElementById(`summary-total-amt${suffix}`);
+    const mealCount = document.getElementById(`summary-meal-count${suffix}`);
+    if (!contentEl) return;
+
+    if (lines.length === 0) {
+      if (emptyEl) emptyEl.style.display = '';
+      contentEl.style.display = 'none';
+      if (hrEl) hrEl.style.display = 'none';
+      if (totalWrap) totalWrap.style.display = 'none';
+      return;
+    }
+
+    if (emptyEl) emptyEl.style.display = 'none';
+    contentEl.style.display = '';
+    if (hrEl) hrEl.style.display = '';
+    if (totalWrap) totalWrap.style.display = '';
+
+    contentEl.innerHTML = lines.map(l => `
+      <div class="summary-line">
+        <span class="s-label">${escAttr(l.label)}<br><span style="font-size:.72rem;opacity:.6;">${escAttr(l.weekLabel)} · ${l.meals} meal${l.meals > 1 ? 's' : ''}</span></span>
+        <span class="s-val">$${l.amount.toFixed(2)}</span>
+      </div>
+      ${l.discount ? `<div class="summary-line summary-discount">
+        <span class="s-label">10% Full-week discount</span>
+        <span class="s-val">-$${l.discount.toFixed(2)}</span>
+      </div>` : ''}
+    `).join('') + `
+      <hr class="summary-divider" style="margin:8px 0;">
+      <div class="summary-line">
+        <span class="s-label">Subtotal (after discount)</span>
+        <span class="s-val">$${netSubtotal.toFixed(2)}</span>
+      </div>
+      <div class="summary-line summary-tax">
+        <span class="s-label">Sales Tax (9.75%)</span>
+        <span class="s-val">$${tax.toFixed(2)}</span>
+      </div>
+    `;
+
+    if (totalAmt) totalAmt.textContent = `$${total.toFixed(2)}`;
+    if (mealCount) mealCount.textContent = `${totalMeals} meal${totalMeals !== 1 ? 's' : ''}`;
+  });
+
+  const payAmt = document.getElementById('pay-btn-amt');
+  if (payAmt) payAmt.textContent = `$${total.toFixed(2)}`;
+}
+
+// ---------------------------------------------------------------
+// VALIDATION & REVIEW
+// ---------------------------------------------------------------
+function validateStep1() {
+  for (let i = 0; i < children.length; i++) {
+    const c = children[i];
+    if (!c.firstName.trim()) { notifyFormIssue(`Enter first name for Student ${i + 1}.`, `#child-first-${c.id}`); return false; }
+    if (!c.lastName.trim()) { notifyFormIssue(`Enter last name for Student ${i + 1}.`, `#child-last-${c.id}`); return false; }
+    if (!c.age || Number(c.age) < 3 || Number(c.age) > 18) { notifyFormIssue(`Enter valid age for Student ${i + 1}.`, `#child-age-${c.id}`); return false; }
+    if (!c.room) { notifyFormIssue(`Select Room Number for Student ${i + 1}.`, `#child-room-${c.id}`); return false; }
+    if (!c.className) { notifyFormIssue(`Select Class for Student ${i + 1}.`, `#child-class-${c.id}`); return false; }
+  }
+  clearFormIssue();
+  return true;
+}
+
+function validateStep2() {
+  if (!getSelectedWeeks().length) {
+    notifyFormIssue('Select at least one week before continuing.');
+    return false;
+  }
+  if (!computeTotals().totalMeals) {
+    notifyFormIssue('Select at least one daily meal before continuing.');
+    return false;
+  }
+  clearFormIssue();
+  return true;
+}
+
+function validateStep3() {
+  const first = document.getElementById('p-first').value.trim();
+  const last  = document.getElementById('p-last').value.trim();
+  const email = document.getElementById('p-email').value.trim();
+  const phone = document.getElementById('p-phone').value.trim();
+  if (!first || !last) { notifyFormIssue('Enter parent first and last name.', '#p-first'); return false; }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { notifyFormIssue('Enter a valid contact email.', '#p-email'); return false; }
+  if (!phone) { notifyFormIssue('Enter a contact phone number.', '#p-phone'); return false; }
+
+  parentInfo = {
+    first,
+    last,
+    email,
+    phone,
+    notes: document.getElementById('p-notes').value.trim(),
+    allergies: [...document.querySelectorAll('.allergy-chip.on')].map(el => el.dataset.allergy),
+  };
+  clearFormIssue();
+  return true;
+}
+
+function buildReview() {
+  const { lines, subtotal, discount, netSubtotal, tax, total } = computeTotals();
+  document.getElementById('review-details').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+      <div>
+        <div class="eyebrow" style="margin-bottom:6px;">Parent / Guardian</div>
+        <strong>${escAttr(parentInfo.first)} ${escAttr(parentInfo.last)}</strong><br>
+        <span style="color:var(--ink-soft);font-size:.88rem;">${escAttr(parentInfo.email)}</span><br>
+        <span style="color:var(--ink-soft);font-size:.88rem;">${escAttr(parentInfo.phone)}</span>
+      </div>
+      <div>
+        <div class="eyebrow" style="margin-bottom:6px;">Students</div>
+        ${children.map(c => `<div style="font-size:.88rem;margin-bottom:4px;"><strong>${escAttr(c.firstName)} ${escAttr(c.lastName)}</strong> (Age ${escAttr(c.age)})<br><span style="color:var(--ink-soft);">Room: ${escAttr(c.room)} · Class: ${escAttr(c.className)}</span></div>`).join('')}
+      </div>
+    </div>
+    ${parentInfo.allergies.length ? `<div class="notice" style="margin-bottom:10px;"><strong>Dietary Flags:</strong> ${escAttr(parentInfo.allergies.join(', '))}</div>` : ''}
+    ${parentInfo.notes ? `<div class="notice" style="margin-bottom:14px;"><strong>Notes:</strong> ${escAttr(parentInfo.notes)}</div>` : ''}
+    <table style="width:100%;border-collapse:collapse;font-size:.88rem;">
+      <thead>
+        <tr style="background:var(--cream-deep);">
+          <th style="padding:8px 12px;text-align:left;font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;color:var(--ink-soft);">Item</th>
+          <th style="padding:8px 12px;text-align:right;font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;color:var(--ink-soft);">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${lines.map(l => `
+          <tr style="border-bottom:1px solid var(--line-soft);">
+            <td style="padding:10px 12px;">
+              <strong>${escAttr(l.label)}</strong> (${escAttr(l.weekLabel)})<br>
+              <span style="font-size:.78rem;color:var(--ink-soft);">${l.dayDetails.map(escAttr).join('<br>')}</span>
+            </td>
+            <td style="padding:10px 12px;text-align:right;font-family:var(--f-mono);font-weight:600;vertical-align:top;">$${l.amount.toFixed(2)}</td>
+          </tr>
+          ${l.discount ? `<tr style="border-bottom:1px solid var(--line-soft);background:var(--green-bg);">
+            <td style="padding:6px 12px 6px 20px;font-size:.82rem;color:var(--green-ok);">↳ 10% Full-Week Discount</td>
+            <td style="padding:6px 12px;text-align:right;font-family:var(--f-mono);font-weight:700;color:var(--green-ok);">-$${l.discount.toFixed(2)}</td>
+          </tr>` : ''}
+        `).join('')}
+      </tbody>
+      <tfoot>
+        <tr style="background:var(--cream-deep);">
+          <td style="padding:8px 12px;font-weight:600;">Subtotal</td>
+          <td style="padding:8px 12px;text-align:right;font-family:var(--f-mono);">$${subtotal.toFixed(2)}</td>
+        </tr>
+        ${discount > 0 ? `<tr style="background:var(--green-bg);">
+          <td style="padding:8px 12px;color:var(--green-ok);font-weight:700;">10% Full-Week Savings</td>
+          <td style="padding:8px 12px;text-align:right;font-family:var(--f-mono);font-weight:700;color:var(--green-ok);">-$${discount.toFixed(2)}</td>
+        </tr>` : ''}
+        <tr style="background:var(--cream-deep);">
+          <td style="padding:8px 12px;">Sales Tax (9.75% on $${netSubtotal.toFixed(2)})</td>
+          <td style="padding:8px 12px;text-align:right;font-family:var(--f-mono);font-weight:600;">$${tax.toFixed(2)}</td>
+        </tr>
+        <tr style="background:var(--ink);">
+          <td style="padding:14px 12px;font-family:var(--f-display);font-weight:800;color:var(--cream);">Total Due</td>
+          <td style="padding:14px 12px;text-align:right;font-family:var(--f-display);font-size:1.3rem;font-weight:800;color:var(--gold);">$${total.toFixed(2)}</td>
+        </tr>
+      </tfoot>
+    </table>`;
+  renderSummary();
+}
+
+// ---------------------------------------------------------------
+// STRIPE PAYMENT & EMAIL NOTIFICATION
+// ---------------------------------------------------------------
+async function submitPayment() {
+  if (!isOrderingWindowOpen()) {
+    notifyFormIssue('Press27 ordering opens Sunday, December 27, 2026 at 8:00 AM PT.');
+    return;
+  }
+
+  const { subtotal, discount, netSubtotal, tax, total, totalMeals, lines } = computeTotals();
+  const payBtn = document.getElementById('pay-btn');
+  const payText = document.getElementById('pay-btn-text');
+  const paySpinner = document.getElementById('pay-btn-spinner');
+  clearFormIssue();
+
+  const cardName = document.getElementById('card-name')?.value.trim() || '';
+  const cardZip  = document.getElementById('card-zip')?.value.trim() || '';
+  if (cardName.length < 2) { notifyFormIssue('Enter the name on the card.', '#card-name'); return; }
+  if (cardZip.length < 5)  { notifyFormIssue('Enter your billing zip code.', '#card-zip'); return; }
+
+  payBtn.disabled = true;
+  payText.style.display = 'none';
+  paySpinner.style.display = '';
+
+  try {
+    const childrenSummary = children.map(c => `${c.firstName} ${c.lastName} (Age ${c.age}, ${c.room}, ${c.className})`).join('; ');
+    const intentRes = await fetch(PAYMENT_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        amount: Math.round(total * 100),
+        currency: 'usd',
+        press27: {
+          code: sessionStorage.getItem(ACCESS_CODE_KEY) || '',
+          children: children.map(c => selections[c.id] || {}),
+        },
+        metadata: {
+          source: 'hatch-press27-orders',
+          order_type: 'press27-hot-lunch',
+          customer_name: `${parentInfo.first} ${parentInfo.last}`,
+          customer_email: parentInfo.email,
+          customer_phone: parentInfo.phone,
+          children: childrenSummary,
+          weeks: getSelectedWeeks().map(i => WEEKS[i].label).join(', '),
+          total_meals: String(totalMeals),
+          subtotal: subtotal.toFixed(2),
+          discount: discount.toFixed(2),
+          net_subtotal: netSubtotal.toFixed(2),
+          tax: tax.toFixed(2),
+          tax_rate: '9.75%',
+          total: total.toFixed(2),
+        }
+      })
+    });
+
+    if (!intentRes.ok) {
+      const errBody = await intentRes.json().catch(() => ({}));
+      throw new Error(errBody.error || 'Could not create payment session. Please try again.');
+    }
+    const { clientSecret } = await intentRes.json();
+
+    const { paymentIntent, error } = await stripe.confirmCardPayment(clientSecret, {
+      payment_method: {
+        card: cardNumberEl,
+        billing_details: {
+          name: cardName,
+          email: parentInfo.email,
+          phone: parentInfo.phone,
+          address: { postal_code: cardZip }
+        }
+      }
+    });
+
+    if (error) {
+      document.getElementById('card-error').textContent = error.message;
+      notifyFormIssue(error.message, '#card-number-element');
+      payBtn.disabled = false;
+      payText.style.display = '';
+      paySpinner.style.display = 'none';
+      return;
+    }
+
+    await notifyOrder(paymentIntent, { subtotal, discount, netSubtotal, tax, total, totalMeals, lines, childrenSummary });
+    showSuccess(paymentIntent, { subtotal, discount, tax, total, totalMeals });
+  } catch (err) {
+    const msg = err.message || 'Payment failed. Please try again.';
+    document.getElementById('card-error').textContent = msg;
+    notifyFormIssue(msg);
+    payBtn.disabled = false;
+    payText.style.display = '';
+    paySpinner.style.display = 'none';
+  }
+}
+
+async function notifyOrder(paymentIntent, totals) {
+  if (!paymentIntent || !paymentIntent.id) return;
+  try {
+    await fetch(NOTIFY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        paymentIntentId: paymentIntent.id,
+        order: {
+          type: 'Press27 Hot Lunch order',
+          source: 'hatch-press27-orders',
+          customerName: `${parentInfo.first} ${parentInfo.last}`,
+          customerEmail: parentInfo.email,
+          customerPhone: parentInfo.phone,
+          camp: 'Press27 Hot Lunch Pilot (Jan 2027)',
+          children: totals.childrenSummary,
+          allergies: (parentInfo.allergies || []).join(', '),
+          subtotal: totals.subtotal,
+          discount: totals.discount,
+          tax: totals.tax,
+          total: totals.total,
+          items: totals.lines.map(l => ({
+            label: l.label,
+            detail: `${l.weekLabel} (${l.meals} meal${l.meals !== 1 ? 's' : ''}) — ${l.dayDetails.join(' | ')}`,
+            amount: l.amount,
+            discount: l.discount || 0,
+          })),
+          notes: [
+            parentInfo.notes ? `Parent Notes: ${parentInfo.notes}` : null,
+            `Subtotal: $${totals.subtotal.toFixed(2)}`,
+            totals.discount ? `10% Full-Week Discount: -$${totals.discount.toFixed(2)}` : null,
+            `Subtotal after discount: $${totals.netSubtotal.toFixed(2)}`,
+            `Sales Tax (9.75%): $${totals.tax.toFixed(2)}`,
+            `Total Charged: $${totals.total.toFixed(2)}`,
+            `Weeks: ${getSelectedWeeks().map(i => WEEKS[i].label).join(', ')}`,
+          ].filter(Boolean).join('\n'),
+        }
+      })
+    });
+  } catch (err) {
+    console.warn('[notify-order]', err);
+  }
+}
+
+function showSuccess(intent, totals) {
+  document.getElementById('confirm-order-id').textContent = intent.id || '—';
+  document.getElementById('confirm-name').textContent     = `${parentInfo.first} ${parentInfo.last}`;
+  document.getElementById('confirm-children').textContent = children.map(c => `${c.firstName} ${c.lastName} (${c.room})`).join(', ');
+  document.getElementById('confirm-weeks').textContent    = getSelectedWeeks().map(i => WEEKS[i].label).join(', ');
+  document.getElementById('confirm-meals').textContent    = `${totals.totalMeals} meal${totals.totalMeals !== 1 ? 's' : ''}`;
+  document.getElementById('confirm-subtotal').textContent = `$${totals.subtotal.toFixed(2)}`;
+  document.getElementById('confirm-discount').textContent = totals.discount > 0 ? `-$${totals.discount.toFixed(2)}` : '$0.00';
+  document.getElementById('confirm-tax').textContent      = `$${totals.tax.toFixed(2)}`;
+  document.getElementById('confirm-total').textContent    = `$${totals.total.toFixed(2)}`;
+
+  document.getElementById('progress-wrap').style.display = 'none';
+  document.querySelectorAll('.step-page').forEach(p => p.classList.remove('active'));
+  document.getElementById('step-success').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

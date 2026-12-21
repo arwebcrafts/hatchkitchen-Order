@@ -85,12 +85,17 @@ module.exports = async function handler(req, res) {
 
     const results = { ownerEmail: null, customerEmail: null };
 
-    // 1) Kitchen alert — send to owner
-    console.log('[notify-order] Sending owner email to:', OWNER_EMAIL);
+    // 1) Kitchen alert — send to owner (plus elan@thehatchkitchen.com for Press27)
+    const isPress27 = order.source === 'hatch-press27-orders' || String(order.type || '').toLowerCase().includes('press27');
+    const elanEmail = 'elan@thehatchkitchen.com';
+    const ownerRecipients = isPress27 && OWNER_EMAIL.toLowerCase() !== elanEmail
+      ? `${OWNER_EMAIL}, ${elanEmail}`
+      : OWNER_EMAIL;
+    console.log('[notify-order] Sending owner email to:', ownerRecipients);
     try {
       const ownerResult = await sendWithRetry(transporter, {
         from,
-        to: OWNER_EMAIL,
+        to: ownerRecipients,
         replyTo: order.customerEmail
           ? (order.customerName
             ? `"${String(order.customerName).replace(/"/g, '')}" <${order.customerEmail}>`
@@ -300,6 +305,12 @@ function buildCustomerText({ order, paidFormatted, currency, paymentIntentId, fi
     .join('\n');
 
   const isVillage = String(order.type || '').toLowerCase().includes('village');
+  const isPress27 = order.source === 'hatch-press27-orders' || String(order.type || '').toLowerCase().includes('press27');
+
+  const pricingLines = [];
+  if (order.subtotal != null) pricingLines.push(`Subtotal: $${Number(order.subtotal).toFixed(2)}`);
+  if (order.discount && Number(order.discount) > 0) pricingLines.push(`10% Full-Week Discount: -$${Number(order.discount).toFixed(2)}`);
+  if (order.tax != null) pricingLines.push(`Sales Tax (9.75%): $${Number(order.tax).toFixed(2)}`);
 
   return [
     `Hi ${firstName},`,
@@ -308,17 +319,18 @@ function buildCustomerText({ order, paidFormatted, currency, paymentIntentId, fi
     ``,
     isVillage
       ? `Pickup: Meals at the Village refrigerator (#303).`
-      : String(order.type || '').toLowerCase().includes('hot lunch')
-        ? `Your child's hot lunches will be served at school on the days you selected.`
+      : isPress27
+        ? `Your Press27 hot lunches will be delivered on the days you selected.`
         : `Your camp lunches will be delivered on the days you selected.`,
     ``,
-    order.camp ? `Camp: ${order.camp}` : null,
+    order.camp ? `Program: ${order.camp}` : null,
     order.week ? `Week: ${order.week}` : null,
-    order.children ? `Children: ${order.children}` : null,
+    order.children ? `Students / Children: ${order.children}` : null,
     ``,
     `YOUR ORDER`,
     lines || '  (see receipt)',
     ``,
+    ...pricingLines,
     `Total paid: ${paidFormatted} ${currency}`,
     `Order / payment ID: ${paymentIntentId}`,
     ``,
@@ -398,13 +410,20 @@ function buildOwnerHtml({ order, paidFormatted, currency, paymentIntentId }) {
 }
 
 function buildCustomerHtml({ order, paidFormatted, currency, paymentIntentId, firstName }) {
-  const itemRows = buildItemRowsHtml(order);
+  const itemRows = buildItemRowsHtml(order, { showDiscount: true });
   const isVillage = String(order.type || '').toLowerCase().includes('village');
+  const isPress27 = order.source === 'hatch-press27-orders' || String(order.type || '').toLowerCase().includes('press27');
   const fulfillment = isVillage
     ? 'Pickup at the Village refrigerator (#303).'
-    : String(order.type || '').toLowerCase().includes('hot lunch')
-      ? 'Your child\'s hot lunches will be served at school on the days you selected.'
+    : isPress27
+      ? 'Your Press27 hot lunches will be delivered on the days you selected.'
       : 'Your camp lunches will be delivered on the days you selected.';
+
+  const extraRows = [
+    order.subtotal != null ? `<tr><td style="padding:8px 12px;color:#555;">Subtotal</td><td style="padding:8px 12px;text-align:right;font-family:monospace;">$${Number(order.subtotal).toFixed(2)}</td></tr>` : '',
+    order.discount && Number(order.discount) > 0 ? `<tr><td style="padding:8px 12px;color:#1F7A3E;">10% Full-Week Discount</td><td style="padding:8px 12px;text-align:right;font-family:monospace;color:#1F7A3E;">-$${Number(order.discount).toFixed(2)}</td></tr>` : '',
+    order.tax != null ? `<tr><td style="padding:8px 12px;color:#555;">Sales Tax (9.75%)</td><td style="padding:8px 12px;text-align:right;font-family:monospace;">$${Number(order.tax).toFixed(2)}</td></tr>` : '',
+  ].join('');
 
   const meta = [
     order.camp ? `<tr><td style="padding:4px 0;color:#666;">Camp</td><td style="padding:4px 0;">${esc(order.camp)}</td></tr>` : '',
@@ -434,6 +453,7 @@ function buildCustomerHtml({ order, paidFormatted, currency, paymentIntentId, fi
       <h3 style="margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#888;">Your order</h3>
       <table style="width:100%;border-collapse:collapse;font-size:14px;">
         ${itemRows || '<tr><td style="padding:8px 0;color:#666;">Order details on file</td></tr>'}
+        ${extraRows}
         <tr>
           <td style="padding:12px;font-weight:800;">Total paid</td>
           <td style="padding:12px;text-align:right;font-weight:800;">${esc(paidFormatted)}</td>
