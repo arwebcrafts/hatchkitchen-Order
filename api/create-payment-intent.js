@@ -57,10 +57,13 @@ module.exports = async function handler(req, res) {
       }
     }
     const isVillage = metadata.source === 'hatch-village-orders' || metadata.order_type === 'village-dinner';
+    const isPress27 = metadata.source === 'hatch-press27-orders' || metadata.order_type === 'press27-hot-lunch';
 
     let description = `Hatch Kitchen — Camp Lunch Order (${metadata.customer_name || 'parent'})`;
     if (isThanksgiving) {
       description = `Hatch Kitchen — Thanksgiving Pre-Order (${metadata.order_id || metadata.customer_name || 'Holiday Feast'})`;
+    } else if (isPress27) {
+      description = `Hatch Kitchen — Press27 Hot Lunch (${metadata.customer_name || 'parent'})`;
     } else if (isVillage) {
       description = `Hatch Kitchen — Meals at the Village (${metadata.week || 'Weekly Dinner'})`;
     }

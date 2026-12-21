@@ -3,6 +3,10 @@
   "name": "hatch-kitchen",
   "routes": [
     {
+      "src": "/press27",
+      "dest": "/press27-orders.html"
+    },
+    {
       "src": "/api/create-payment-intent",
       "dest": "/api/create-payment-intent.js"
     },
