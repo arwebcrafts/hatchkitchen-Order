@@ -1118,6 +1118,9 @@ input, select, textarea { font: inherit; }
       <button class="dash-tab active" data-tab="orders" onclick="switchTab('orders')">
         📋 Village Orders <span class="dash-tab-badge" id="tab-orders-count">0</span>
       </button>
+      <button class="dash-tab" data-tab="hotlunch" onclick="switchTab('hotlunch')">
+        🍎 Hot Lunch <span class="dash-tab-badge" id="tab-hotlunch-count">0</span>
+      </button>
       <button class="dash-tab" data-tab="thanksgiving" onclick="switchTab('thanksgiving')">
         🦃 Thanksgiving Pre-Orders <span class="dash-tab-badge" id="tab-thanksgiving-count">0</span>
       </button>
@@ -1152,6 +1155,20 @@ input, select, textarea { font: inherit; }
             ↓ Export Selected Dates (<span id="tg-export-count">0</span>)
           </button>
         </div>
+      </div>
+
+      <!-- Hot Lunch: kitchen prep summary (visible on Hot Lunch tab only) -->
+      <div id="hl-panel" style="display:none; margin-bottom:14px; background:rgba(243,196,87,.07); border:1px solid rgba(243,196,87,.22); border-radius:var(--radius-md); padding:14px 18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+          <div>
+            <div style="font-family:var(--f-display); font-weight:700; font-size:.95rem; color:var(--cream);">🍎 Kitchen prep: meals to make</div>
+            <div style="font-size:.78rem; color:rgba(245,241,227,.55);" id="hl-panel-sub">Paid orders only, cancelled orders excluded.</div>
+          </div>
+          <button type="button" class="filter-btn filter-btn-export" onclick="exportHotLunchCSV()" style="padding:7px 16px; font-size:.78rem; font-weight:700;" title="One row per student per meal, sorted by day and room">
+            ↓ Export meal list (CSV)
+          </button>
+        </div>
+        <div id="hl-prep" style="font-size:.85rem; color:var(--cream);"></div>
       </div>
 
       <!-- Filters -->
@@ -1405,6 +1422,7 @@ async function loadOrders() {
 
     applyFilters();
     renderStats();
+    if (currentTab === 'hotlunch') renderHotLunchPrep();
   } catch (err) {
     if (err.message !== 'Unauthorized') {
       console.error('[loadOrders]', err);
@@ -1561,14 +1579,16 @@ function applyFilters() {
     // Tab filter
     if (currentTab === 'thanksgiving') {
       if (o.orderType !== 'thanksgiving') return false;
+    } else if (currentTab === 'hotlunch') {
+      if (o.orderType !== 'hotlunch') return false;
     } else if (currentTab === 'orders') {
-      if (o.orderType === 'thanksgiving') return false;
+      if (o.orderType === 'thanksgiving' || o.orderType === 'hotlunch') return false;
     }
     // Search
     if (search) {
       const searchFields = [
         o.residentName, o.customerName, o.customerEmail,
-        o.customerPhone, o.id, o.week, o.pickupDay, o.items
+        o.customerPhone, o.id, o.week, o.pickupDay, o.items, o.residentName
       ].join(' ').toLowerCase();
       if (!searchFields.includes(search)) return false;
     }
@@ -1656,6 +1676,7 @@ function renderOrdersTable() {
     const timeStr = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
     const isTg = o.orderType === 'thanksgiving';
+    const isHl = o.orderType === 'hotlunch';
     const isPaid = o.paymentStatus === 'succeeded' || o.paymentStatus === 'paid';
     const isPaymentNeeded = o.paymentStatus === 'payment_needed' || (isTg && !isPaid);
 
@@ -1678,14 +1699,14 @@ function renderOrdersTable() {
     else if (o.dashboardStatus === 'draft') statusBadge += '<span class="badge" style="background:rgba(239,68,68,.18);color:#FCA5A5;border:1px solid rgba(239,68,68,.35);font-weight:600;">Draft</span>';
     else statusBadge += '<span class="badge badge-new">New</span>';
 
-    const displayName = isTg ? (o.customerName || o.residentName || '—') : (o.residentName || '—');
-    const displayContactName = isTg ? (o.customerPhone || '—') : (o.customerName || '—');
+    const displayName = (isTg || isHl) ? (o.customerName || o.residentName || '—') : (o.residentName || '—');
+    const displayContactName = isTg ? (o.customerPhone || '—') : isHl ? (o.customerPhone || '—') : (o.customerName || '—');
     const weekDisplay = isTg ? `🦃 ${esc(o.pickupDay || o.week || 'Thanksgiving Pickup')}` : esc(o.week || '—');
 
     return `<tr data-order-id="${esc(o.id)}" onclick="openModal(getOrderById('${esc(o.id)}'))">
       <td><div class="order-date">${dateStr}<br>${timeStr}</div></td>
       <td>
-        <div class="order-name">${esc(displayName)} ${isTg ? '<span style="display:inline-block;padding:2px 6px;border-radius:4px;background:rgba(243,196,87,.15);color:var(--gold);font-size:.65rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:4px;">Thanksgiving</span>' : ''}</div>
+        <div class="order-name">${esc(displayName)} ${isHl ? '<div class="order-name-sub">Students: ' + esc(o.residentName || '—') + '</div>' : ''} ${isTg ? '<span style="display:inline-block;padding:2px 6px;border-radius:4px;background:rgba(243,196,87,.15);color:var(--gold);font-size:.65rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:4px;">Thanksgiving</span>' : ''}</div>
       </td>
       <td class="hide-mobile">
         <div class="order-name">${esc(displayContactName)}</div>
@@ -1693,7 +1714,7 @@ function renderOrdersTable() {
       </td>
       <td class="hide-mobile"><div class="order-week" style="${isTg ? 'color:var(--gold);font-weight:600;' : ''}">${weekDisplay}</div></td>
       <td class="hide-mobile">
-        <div class="order-items-preview" title="${esc(o.items)}">${o.itemCount} item${o.itemCount !== 1 ? 's' : ''}</div>
+        <div class="order-items-preview" title="${esc(o.items)}">${isHl ? o.itemCount + ' meal' + (o.itemCount !== 1 ? 's' : '') : o.itemCount + ' item' + (o.itemCount !== 1 ? 's' : '')}</div>
       </td>
       <td><div class="order-amount">$${o.amount.toFixed(2)}</div></td>
       <td>${payBadge}</td>
@@ -1714,11 +1735,12 @@ function renderStats() {
   const revenue = paidOrders.reduce((sum, o) => sum + o.amount, 0);
   const pending = paidOrders.filter(o => !o.dashboardStatus || o.dashboardStatus === 'new').length;
 
-  const villageOrders = orders.filter(o => o.orderType !== 'thanksgiving');
+  const villageOrders = orders.filter(o => o.orderType !== 'thanksgiving' && o.orderType !== 'hotlunch');
   const tgOrders = orders.filter(o => o.orderType === 'thanksgiving');
+  const hlOrders = orders.filter(o => o.orderType === 'hotlunch');
 
   document.getElementById('stat-total').textContent = paidOrders.length;
-  document.getElementById('stat-total-sub').textContent = `${villageOrders.length} Village · ${tgOrders.length} Thanksgiving`;
+  document.getElementById('stat-total-sub').textContent = `${villageOrders.length} Village · ${hlOrders.length} Hot Lunch · ${tgOrders.length} Thanksgiving`;
   document.getElementById('stat-revenue').textContent = '$' + revenue.toFixed(2);
   document.getElementById('stat-revenue-sub').textContent = `From ${paidOrders.length} orders`;
   document.getElementById('stat-pending').textContent = pending;
@@ -1728,7 +1750,9 @@ function renderStats() {
 }
 
 function updateTabCounts() {
-  const villageCount = orders.filter(o => o.orderType !== 'thanksgiving').length;
+  const villageCount = orders.filter(o => o.orderType !== 'thanksgiving' && o.orderType !== 'hotlunch').length;
+  const hlBadge = document.getElementById('tab-hotlunch-count');
+  if (hlBadge) hlBadge.textContent = orders.filter(o => o.orderType === 'hotlunch').length;
   const tgCount = orders.filter(o => o.orderType === 'thanksgiving').length;
   document.getElementById('tab-orders-count').textContent = villageCount;
   const tgBadge = document.getElementById('tab-thanksgiving-count');
@@ -1824,6 +1848,9 @@ function switchTab(tab) {
     applyFilters();
     clearNotifBadge();
   }
+  const hlPanel = document.getElementById('hl-panel');
+  if (hlPanel) hlPanel.style.display = tab === 'hotlunch' ? '' : 'none';
+  if (tab === 'hotlunch') renderHotLunchPrep();
   updateTgExportBanner();
 }
 
@@ -1958,6 +1985,11 @@ function openModal(order) {
     </div>
   `;
 
+  if (order.orderType === 'hotlunch') {
+    document.getElementById('modal-title').textContent = '🍎 Hot Lunch Order — ' + (order.customerName || order.id.slice(0, 12));
+    document.getElementById('modal-body').innerHTML = hotLunchModalBody(order, dateStr, timeStr);
+  }
+
   // Actions
   const targetId = order.stripeCustomerId || order.id;
   const isFulfilled = order.dashboardStatus === 'fulfilled';
@@ -1974,13 +2006,147 @@ function openModal(order) {
   if (isCancelled) actionsHtml += `<button class="modal-action-btn secondary" onclick="updateOrder('${esc(targetId)}', 'mark-new')">↩ Reopen</button>`;
   actionsHtml += `<button class="modal-action-btn flag" onclick="updateOrder('${esc(targetId)}', '${isFlagged ? 'unflag' : 'flag'}')">${isFlagged ? '🚩 Unflag' : '🚩 Flag'}</button>`;
   if (order.customerEmail) {
-    const subject = order.orderType === 'thanksgiving' ? 'Hatch Kitchen — Thanksgiving Pre-Order' : 'Hatch Kitchen — Your Village Order';
+    const subject = order.orderType === 'thanksgiving' ? 'Hatch Kitchen — Thanksgiving Pre-Order' : order.orderType === 'hotlunch' ? 'Hatch Kitchen — Your Hot Lunch Order' : 'Hatch Kitchen — Your Village Order';
     actionsHtml += `<a href="mailto:${esc(order.customerEmail)}?subject=${encodeURIComponent(subject)}" class="modal-action-btn secondary" style="text-decoration:none">📧 Email Customer</a>`;
   }
   document.getElementById('modal-actions').innerHTML = actionsHtml;
 
   document.getElementById('order-modal').classList.add('open');
   document.body.style.overflow = 'hidden';
+}
+
+/* ================================================================
+   HOT LUNCH — modal, kitchen prep summary, CSV
+   ================================================================ */
+const HL_DAY_NUM = { Mon: 1, Tue: 2, Wed: 3, Thu: 4 };
+
+function hlDate(mondayStr, day) {
+  const d = new Date(mondayStr + 'T12:00:00');
+  d.setDate(d.getDate() + (HL_DAY_NUM[day] || 1) - 1);
+  return d;
+}
+function hlDateLabel(mondayStr, day) {
+  return hlDate(mondayStr, day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+function hlIsLive(o) {
+  return o.orderType === 'hotlunch' && o.paymentStatus === 'succeeded' && o.dashboardStatus !== 'cancelled';
+}
+
+function hotLunchModalBody(o, dateStr, timeStr) {
+  const paid = o.paymentStatus === 'succeeded';
+  const payBadge = paid ? '<span class="badge badge-paid">✓ Paid</span>'
+    : o.paymentStatus === 'canceled' ? '<span class="badge badge-cancelled">Cancelled</span>'
+    : '<span class="badge badge-failed">⚠ Not paid (' + esc(o.paymentStatus) + ')</span>';
+  const field = (l, v, extra = '') => `<div class="modal-field"><span class="modal-field-label">${l}</span><span class="modal-field-value ${extra}">${v}</span></div>`;
+
+  const students = (o.children || []).map(k => `
+    <div style="padding:8px 0;border-bottom:1px solid rgba(245,241,227,.08);">
+      <strong>${esc(k.name)}</strong>
+      <div style="font-size:.82rem;color:rgba(245,241,227,.65);">Age ${esc(k.age)} · Room ${esc(k.room)} · ${esc(k.className)}</div>
+    </div>`).join('') || '<div style="color:rgba(245,241,227,.4)">No student details saved.</div>';
+
+  // meals grouped by student, then week, then day
+  const byKid = {};
+  (o.meals || []).forEach(m => { (byKid[m.child] = byKid[m.child] || []).push(m); });
+  const mealsHtml = Object.keys(byKid).map(kid => {
+    const rows = byKid[kid].sort((a, b) => a.week.localeCompare(b.week) || (HL_DAY_NUM[a.day] - HL_DAY_NUM[b.day]));
+    return `<div style="margin-top:10px;"><div style="font-weight:700;color:var(--gold);">${esc(kid)} <span style="font-weight:400;color:rgba(245,241,227,.5);font-size:.8rem;">(${rows.length} meal${rows.length !== 1 ? 's' : ''})</span></div>
+      <ul class="modal-items-list">${rows.map(m => `<li><span class="modal-item-name">${esc(hlDateLabel(m.week, m.day))} — ${esc(m.meal)}</span></li>`).join('')}</ul></div>`;
+  }).join('') || '<div style="color:rgba(245,241,227,.4)">Meal detail was not saved with this order (see the confirmation email).</div>';
+
+  return `
+    <div class="modal-section">
+      <div class="modal-section-title">Payment</div>
+      ${field('Total charged', '$' + o.amount.toFixed(2), 'mono" style="color:var(--gold);font-weight:800;font-size:1.2rem')}
+      ${o.subtotal ? field('Meals subtotal', '$' + o.subtotal.toFixed(2), 'mono') : ''}
+      ${o.discount ? field('10% full-week discount', '−$' + o.discount.toFixed(2), 'mono') : ''}
+      ${o.tax ? field('Sales tax (' + esc(o.taxRate) + ')', '$' + o.tax.toFixed(2), 'mono') : ''}
+      ${field('Payment status', payBadge)}
+      ${o.cardLast4 ? field('Card', (o.cardBrand ? esc(o.cardBrand) + ' ' : '') + '•••• ' + esc(o.cardLast4), 'mono') : ''}
+      ${field('Ordered', dateStr + ' at ' + timeStr, 'mono')}
+      ${field('Order ID', esc(o.id), 'mono" style="font-size:.72rem;color:rgba(245,241,227,.4)')}
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Parent / contact</div>
+      ${field('Name', esc(o.customerName || '—'))}
+      ${field('Email', `<a href="mailto:${esc(o.customerEmail)}" style="color:var(--gold)">${esc(o.customerEmail || '—')}</a>`)}
+      ${field('Phone', `<a href="tel:${esc(o.customerPhone)}" style="color:var(--gold)">${esc(o.customerPhone || '—')}</a>`)}
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Students</div>
+      ${students}
+      ${o.allergies ? field('Dietary / allergy flags', esc(o.allergies), '" style="color:var(--peach)') : ''}
+      ${o.specialRequests ? field('Parent notes', esc(o.specialRequests)) : ''}
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Meals ordered (${o.itemCount})</div>
+      ${mealsHtml}
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Dashboard Notes</div>
+      ${o.dashboardNotes ? `<div class="modal-notes-box">${esc(o.dashboardNotes)}</div>` : '<div style="color:rgba(245,241,227,.3);font-size:.85rem">No notes yet.</div>'}
+      <div class="modal-note-input">
+        <input type="text" id="modal-note-input" placeholder="Add a note..." onkeydown="if(event.key==='Enter')addNote()">
+        <button onclick="addNote()">Add</button>
+      </div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Status</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${o.flagged ? '<span class="badge badge-flagged">🚩 Flagged</span>' : ''}
+        ${o.dashboardStatus === 'fulfilled' ? '<span class="badge badge-fulfilled">✓ Fulfilled</span>'
+          : o.dashboardStatus === 'cancelled' ? '<span class="badge badge-cancelled">Cancelled</span>'
+          : '<span class="badge badge-new">New</span>'}
+      </div>
+    </div>`;
+}
+
+function renderHotLunchPrep() {
+  const box = document.getElementById('hl-prep');
+  if (!box) return;
+  const live = orders.filter(hlIsLive);
+  const counts = {};   // week -> day -> meal -> qty
+  live.forEach(o => (o.meals || []).forEach(m => {
+    const w = counts[m.week] = counts[m.week] || {};
+    const d = w[m.day] = w[m.day] || {};
+    d[m.meal] = (d[m.meal] || 0) + 1;
+  }));
+  const unpaid = orders.filter(o => o.orderType === 'hotlunch' && o.paymentStatus !== 'succeeded').length;
+  document.getElementById('hl-panel-sub').textContent =
+    `${live.length} paid order${live.length !== 1 ? 's' : ''}` + (unpaid ? ` · ${unpaid} unpaid/abandoned not counted` : '') + ' · cancelled orders excluded';
+  const weeks = Object.keys(counts).sort();
+  if (!weeks.length) { box.innerHTML = '<div style="color:rgba(245,241,227,.5)">No paid hot lunch orders yet.</div>'; return; }
+  box.innerHTML = weeks.map(w => Object.keys(counts[w]).sort((a, b) => HL_DAY_NUM[a] - HL_DAY_NUM[b]).map(day => {
+    const meals = counts[w][day];
+    const total = Object.values(meals).reduce((a, b) => a + b, 0);
+    return `<details style="margin:4px 0;"><summary style="cursor:pointer;font-weight:600;">${esc(hlDateLabel(w, day))} — <span style="color:var(--gold);">${total} meal${total !== 1 ? 's' : ''}</span></summary>
+      <div style="padding:4px 0 4px 18px;color:rgba(245,241,227,.85);">${Object.entries(meals).sort((a, b) => b[1] - a[1]).map(([n, q]) => `<div>${q} × ${esc(n)}</div>`).join('')}</div></details>`;
+  }).join('')).join('');
+}
+
+function exportHotLunchCSV() {
+  const rows = [];
+  orders.filter(o => o.orderType === 'hotlunch').forEach(o => {
+    const kids = {};
+    (o.children || []).forEach(k => { kids[k.name] = k; });
+    (o.meals || []).forEach(m => {
+      const k = kids[m.child] || {};
+      rows.push({ date: hlDate(m.week, m.day), cells: [
+        hlDate(m.week, m.day).toISOString().slice(0, 10), m.day, k.room || '', k.className || '', m.child, k.age || '', m.meal,
+        o.customerName, o.customerEmail, o.customerPhone, [o.allergies, o.specialRequests].filter(Boolean).join(' / '),
+        o.id, o.paymentStatus === 'succeeded' ? 'Paid' : 'NOT PAID', o.dashboardStatus || 'new', o.flagged ? 'Flagged' : ''
+      ] });
+    });
+  });
+  if (!rows.length) { showToast('No hot lunch meals to export yet', 'error'); return; }
+  rows.sort((a, b) => a.date - b.date || String(a.cells[2]).localeCompare(String(b.cells[2])) || String(a.cells[4]).localeCompare(String(b.cells[4])));
+  const header = ['Date', 'Day', 'Room', 'Class', 'Student', 'Age', 'Meal', 'Parent', 'Parent email', 'Parent phone', 'Allergies / notes', 'Order ID', 'Payment', 'Order status', 'Flag'];
+  const csv = [header, ...rows.map(r => r.cells)].map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `hatch-hot-lunch-meals-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  showToast('Exported hot lunch meal list', 'success');
 }
 
 function closeModal() {
@@ -2412,6 +2578,8 @@ async function exportCSV() {
     exportThanksgivingCSV(tgOrders, dateFrom, dateTo);
     return;
   }
+
+  if (currentTab === 'hotlunch') { exportHotLunchCSV(); return; }
 
   const btn = document.querySelector('.filter-btn-export');
   if (btn) btn.classList.add('loading');

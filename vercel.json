@@ -3,8 +3,12 @@
   "name": "hatch-kitchen",
   "routes": [
     {
+      "src": "/hot-lunch",
+      "dest": "/hot-lunch.html"
+    },
+    {
       "src": "/press27",
-      "dest": "/press27-orders.html"
+      "dest": "/hot-lunch.html"
     },
     {
       "src": "/api/create-payment-intent",

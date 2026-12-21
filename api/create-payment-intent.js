@@ -41,15 +41,16 @@ module.exports = async function handler(req, res) {
       amount,          // integer in cents, e.g. 3200 = $32.00
       currency = 'usd',
       metadata = {},
-      press27          // Press27 hot lunch only: { code, children } (checked below)
+      hotLunch         // school hot lunch only: { code, children } (checked below)
     } = req.body;
 
-    // Press27 hot lunch: enforce access code, ordering window, cutoffs and price on the server
-    if (metadata.source === 'hatch-press27-orders' || metadata.order_type === 'press27-hot-lunch') {
-      const check = require('./_press27.js').validatePress27(press27);
+    const isHotLunch = metadata.source === 'hatch-hot-lunch-orders' || metadata.order_type === 'school-hot-lunch';
+    // School hot lunch: enforce access code, ordering window, cutoffs and price on the server
+    if (isHotLunch) {
+      const check = require('./_hot-lunch.js').validateHotLunch(hotLunch);
       if (!check.ok) return res.status(check.status).json({ error: check.error });
       if (amount !== check.cents) {
-        console.error('[press27] price mismatch: client', amount, 'server', check.cents);
+        console.error('[hot-lunch] price mismatch: client', amount, 'server', check.cents);
         return res.status(400).json({ error: 'Your order total changed. Please refresh the page and try again.' });
       }
     }
@@ -68,13 +69,13 @@ module.exports = async function handler(req, res) {
       }
     }
     const isVillage = metadata.source === 'hatch-village-orders' || metadata.order_type === 'village-dinner';
-    const isPress27 = metadata.source === 'hatch-press27-orders' || metadata.order_type === 'press27-hot-lunch';
+
 
     let description = `Hatch Kitchen — Camp Lunch Order (${metadata.customer_name || 'parent'})`;
     if (isThanksgiving) {
       description = `Hatch Kitchen — Thanksgiving Pre-Order (${metadata.order_id || metadata.customer_name || 'Holiday Feast'})`;
-    } else if (isPress27) {
-      description = `Hatch Kitchen — Press27 Hot Lunch (${metadata.customer_name || 'parent'})`;
+    } else if (isHotLunch) {
+      description = `Hatch Kitchen — School Hot Lunch (${metadata.customer_name || 'parent'})`;
     } else if (isVillage) {
       description = `Hatch Kitchen — Meals at the Village (${metadata.week || 'Weekly Dinner'})`;
     }
