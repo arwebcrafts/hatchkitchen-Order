@@ -1020,6 +1020,7 @@ button, input, select, textarea { font-family: inherit; }
       <div class="panel">
         <div class="panel-title"><span class="num">2</span> Select Weeks (Jan 4 – Jan 28)</div>
         <p class="hint" style="margin-bottom:14px;">Select one or more weeks to order for the month in a single checkout. Week 1 closes <strong>Dec 31 at 12:00 AM PT</strong>; subsequent weeks close <strong id="cutoff-rule-label">Thursday prior at 5:00 PM PT</strong>.</p>
+        <p class="hint" style="margin-bottom:14px;"><strong>Dietary key:</strong> GF gluten-free · DF dairy-free · SF soy-free · NF nut-free · EF egg-free · V vegetarian. A meal is free of the items shown; if a code is missing, the meal is not free of it. Please ask us if you are unsure about an allergy.</p>
         <div class="week-grid" id="week-grid"></div>
       </div>
 
@@ -1283,6 +1284,9 @@ function getWeeklyCutoffLabel(weekStartStr, isWeek1) {
 // ---------------------------------------------------------------
 // MANDATORY ROOM & CLASS LISTS
 // ---------------------------------------------------------------
+// Dietary key from the client's menu sheet (a code means the meal is free of / suits that item)
+const DIET_KEY = { GF: 'Gluten-free', DF: 'Dairy-free', SF: 'Soy-free', NF: 'Nut-free', EF: 'Egg-free', V: 'Vegetarian' };
+
 const ROOM_OPTIONS = [
   'Anavim 103',
   'Tutim 101',
@@ -1325,33 +1329,33 @@ const WEEKS = [
       {
         day: 'Mon · Jan 4',
         options: [
-          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', allergens: 'Fish, Egg, Soy (ranch)', gf: 'GF', img: 'images/hot-lunch/image23.png' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/hot-lunch/image18.jpg' },
-          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/hot-lunch/image19.jpg' },
+          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.png' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image18.jpg' },
+          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image19.jpg' },
         ]
       },
       {
         day: 'Tue · Jan 5',
         options: [
-          { name: 'Pasta with beef bolognese', desc: 'Rotini with beef Bolognese sauce.', allergens: 'Wheat', gf: '', img: 'images/hot-lunch/image3.jpg' },
-          { name: 'Chicken Caesar salad', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing.', allergens: 'Wheat (croutons), Egg', gf: '', img: 'images/hot-lunch/image1.jpg' },
-          { name: 'Ground taco beef over rice and beans (GF)', desc: 'Seasoned ground taco beef with white rice and black beans.', allergens: 'Gluten-Free', gf: 'GF', img: 'images/hot-lunch/image2.jpg' },
+          { name: 'Pasta with beef bolognese', desc: 'Rotini with beef Bolognese sauce.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image3.jpg' },
+          { name: 'Chicken Caesar salad', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing.', free: 'DF,SF,NF,EF', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
+          { name: 'Ground taco beef over rice and beans (GF)', desc: 'Seasoned ground taco beef with white rice and black beans.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image2.jpg' },
         ]
       },
       {
         day: 'Wed · Jan 6',
         options: [
-          { name: 'Steak and rice bowl (GF)', desc: 'Steak over white rice with black beans and grilled onions, served with fresh veggie sticks and ranch on the side.', allergens: 'Egg, Soy (ranch)', gf: 'GF', img: 'images/hot-lunch/image7.jpg' },
-          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/hot-lunch/image21.jpg' },
-          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini and shredded chicken with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/hot-lunch/image10.jpg' },
+          { name: 'Steak and rice bowl (GF)', desc: 'Steak over white rice with black beans and grilled onions, served with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image7.jpg' },
+          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image21.jpg' },
+          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini and shredded chicken with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image10.jpg' },
         ]
       },
       {
         day: 'Thu · Jan 7',
         options: [
-          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/hot-lunch/image16.jpg' },
-          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger and tater tots with fresh fruit and ranch on the side.', allergens: 'Wheat (bun; GF option no bun), Egg, Soy (ranch)', gf: 'GF option no bun', img: 'images/hot-lunch/image17.jpg' },
-          { name: 'Chicken nuggets & tater tots', desc: 'Chicken nuggets and tater tots with fresh fruit and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/hot-lunch/image14.jpg' },
+          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image16.jpg' },
+          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger and tater tots with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image17.jpg' },
+          { name: 'Chicken nuggets & tater tots', desc: 'Chicken nuggets and tater tots with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image14.jpg' },
         ]
       }
     ]
@@ -1366,33 +1370,33 @@ const WEEKS = [
       {
         day: 'Mon · Jan 11',
         options: [
-          { name: 'Teriyaki salmon and rice bowl (GF)', desc: 'Teriyaki salmon over white rice with fresh veggie sticks and ranch on the side.', allergens: 'Fish, Soy, Sesame, Egg (ranch)', gf: 'GF', img: 'images/hot-lunch/image13.jpg' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/hot-lunch/image18.jpg' },
-          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/hot-lunch/image19.jpg' },
+          { name: 'Teriyaki salmon and rice bowl (GF)', desc: 'Teriyaki salmon over white rice with fresh veggie sticks and ranch on the side.', free: 'GF,DF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image13.jpg' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image18.jpg' },
+          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image19.jpg' },
         ]
       },
       {
         day: 'Tue · Jan 12',
         options: [
-          { name: 'Pasta with meatballs', desc: 'Rotini and meatballs with marinara sauce.', allergens: 'Wheat', gf: '', img: 'images/hot-lunch/image11.jpg' },
-          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', allergens: 'Wheat (croutons; GF option no croutons), Egg', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
-          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', allergens: 'Wheat', gf: '', img: 'images/hot-lunch/image24.png' },
+          { name: 'Pasta with meatballs', desc: 'Rotini and meatballs with marinara sauce.', free: 'DF,SF,NF', gf: '', img: 'images/hot-lunch/image11.jpg' },
+          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', free: 'DF,SF,NF,EF', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
+          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image24.png' },
         ]
       },
       {
         day: 'Wed · Jan 13',
         options: [
-          { name: 'BBQ chicken and rice bowl (GF)', desc: 'BBQ chicken over white rice with black beans.', allergens: 'Soy (BBQ glaze)', gf: 'GF', img: 'images/hot-lunch/image5.jpg' },
-          { name: 'Chicken sausage patties (GF)', desc: 'Chicken sausage patties with potato wedges and sautéed mixed vegetables.', allergens: 'Gluten-Free', gf: 'GF', img: 'images/hot-lunch/image15.jpg' },
-          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', allergens: 'Wheat (bun; GF option no bun)', gf: 'GF option no bun', img: 'images/hot-lunch/image20.jpg' },
+          { name: 'BBQ chicken and rice bowl (GF)', desc: 'BBQ chicken over white rice with black beans.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image5.jpg' },
+          { name: 'Chicken sausage patties (GF)', desc: 'Chicken sausage patties with potato wedges and sautéed mixed vegetables.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image15.jpg' },
+          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image20.jpg' },
         ]
       },
       {
         day: 'Thu · Jan 14',
         options: [
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', allergens: 'Fish, Egg, Soy (ranch)', gf: 'GF', img: 'images/hot-lunch/image23.png' },
-          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', allergens: 'Wheat (bun; GF option no bun)', gf: 'GF option no bun', img: 'images/hot-lunch/image20.jpg' },
-          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak over white rice with black beans and grilled onions.', allergens: 'Gluten-Free', gf: 'GF', img: 'images/hot-lunch/image6.jpg' },
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.png' },
+          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image20.jpg' },
+          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak over white rice with black beans and grilled onions.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image6.jpg' },
         ]
       }
     ]
@@ -1407,33 +1411,33 @@ const WEEKS = [
       {
         day: 'Mon · Jan 18',
         options: [
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', allergens: 'Fish, Egg, Soy (ranch)', gf: 'GF', img: 'images/hot-lunch/image23.png' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/hot-lunch/image18.jpg' },
-          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/hot-lunch/image19.jpg' },
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.png' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image18.jpg' },
+          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image19.jpg' },
         ]
       },
       {
         day: 'Tue · Jan 19',
         options: [
-          { name: 'Rotini pasta with shredded chicken and sautéed vegetables', desc: 'Plain rotini with shredded chicken and a peas, carrots, and green beans medley.', allergens: 'Wheat', gf: '', img: 'images/hot-lunch/image22.jpg' },
-          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', allergens: 'Wheat (croutons; GF option no croutons), Egg', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
-          { name: 'Chicken sausage patties (GF)', desc: 'Chicken sausage patties with potato wedges and sautéed mixed vegetables.', allergens: 'Gluten-Free', gf: 'GF', img: 'images/hot-lunch/image15.jpg' },
+          { name: 'Rotini pasta with shredded chicken and sautéed vegetables', desc: 'Plain rotini with shredded chicken and a peas, carrots, and green beans medley.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image22.jpg' },
+          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', free: 'DF,SF,NF,EF', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
+          { name: 'Chicken sausage patties (GF)', desc: 'Chicken sausage patties with potato wedges and sautéed mixed vegetables.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image15.jpg' },
         ]
       },
       {
         day: 'Wed · Jan 20',
         options: [
-          { name: 'Teriyaki chicken and rice bowl', desc: 'Teriyaki chicken over white rice with chopped salad and ranch on the side.', allergens: 'Soy, Sesame, Wheat (teriyaki), Egg (ranch)', gf: '', img: 'images/hot-lunch/image8.jpg' },
-          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with chopped salad and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/hot-lunch/image4.jpg' },
-          { name: 'Ground taco beef over rice and beans (GF)', desc: 'Seasoned ground taco beef, white rice, and black beans with chopped salad and ranch on the side.', allergens: 'Egg, Soy (ranch)', gf: 'GF', img: 'images/hot-lunch/image12.jpg' },
+          { name: 'Teriyaki chicken and rice bowl', desc: 'Teriyaki chicken over white rice with chopped salad and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image8.jpg' },
+          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with chopped salad and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image4.jpg' },
+          { name: 'Ground taco beef over rice and beans', desc: 'Seasoned ground taco beef, white rice, and black beans with chopped salad and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image12.jpg' },
         ]
       },
       {
         day: 'Thu · Jan 21',
         options: [
-          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger and tater tots with fresh fruit and ranch on the side.', allergens: 'Wheat (bun; GF option no bun), Egg, Soy (ranch)', gf: 'GF option no bun', img: 'images/hot-lunch/image17.jpg' },
-          { name: 'Chicken nuggets & tater tots', desc: 'Chicken nuggets and tater tots with fresh fruit and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/hot-lunch/image14.jpg' },
-          { name: 'Pasta Bolognese', desc: 'Rotini with beef bolognese sauce, fresh fruit and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/hot-lunch/image9.jpg' },
+          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger and tater tots with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image17.jpg' },
+          { name: 'Chicken nuggets & tater tots', desc: 'Chicken nuggets and tater tots with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image14.jpg' },
+          { name: 'Pasta Bolognese', desc: 'Rotini with beef bolognese sauce, fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image9.jpg' },
         ]
       }
     ]
@@ -1448,33 +1452,33 @@ const WEEKS = [
       {
         day: 'Mon · Jan 25',
         options: [
-          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', allergens: 'Fish, Egg, Soy (ranch)', gf: 'GF', img: 'images/hot-lunch/image23.png' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/hot-lunch/image18.jpg' },
-          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', allergens: 'Wheat, Dairy, Egg, Soy', gf: '', img: 'images/hot-lunch/image19.jpg' },
+          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.png' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image18.jpg' },
+          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image19.jpg' },
         ]
       },
       {
         day: 'Tue · Jan 26',
         options: [
-          { name: 'Pasta Bolognese', desc: 'Rotini with beef Bolognese sauce.', allergens: 'Wheat', gf: '', img: 'images/hot-lunch/image3.jpg' },
-          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', allergens: 'Wheat (croutons; GF option no croutons), Egg', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
-          { name: 'Ground taco beef over rice and beans (GF)', desc: 'Seasoned ground taco beef with white rice and black beans.', allergens: 'Gluten-Free', gf: 'GF', img: 'images/hot-lunch/image2.jpg' },
+          { name: 'Pasta Bolognese', desc: 'Rotini with beef Bolognese sauce.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image3.jpg' },
+          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', free: 'DF,SF,NF,EF', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
+          { name: 'Ground taco beef over rice and beans (GF)', desc: 'Seasoned ground taco beef with white rice and black beans.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image2.jpg' },
         ]
       },
       {
         day: 'Wed · Jan 27',
         options: [
-          { name: 'Steak and rice bowl (GF)', desc: 'Steak over white rice with black beans and grilled onions, served with fresh veggie sticks and ranch on the side.', allergens: 'Egg, Soy (ranch)', gf: 'GF', img: 'images/hot-lunch/image7.jpg' },
-          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/hot-lunch/image21.jpg' },
-          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini and shredded chicken with fresh veggie sticks and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/hot-lunch/image10.jpg' },
+          { name: 'Steak and rice bowl (GF)', desc: 'Steak over white rice with black beans and grilled onions, served with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image7.jpg' },
+          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image21.jpg' },
+          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini and shredded chicken with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image10.jpg' },
         ]
       },
       {
         day: 'Thu · Jan 28',
         options: [
-          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch on the side.', allergens: 'Wheat, Egg, Soy (ranch)', gf: '', img: 'images/hot-lunch/image16.jpg' },
-          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', allergens: 'Wheat (bun; GF option no bun)', gf: 'GF option no bun', img: 'images/hot-lunch/image20.jpg' },
-          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', allergens: 'Wheat', gf: '', img: 'images/hot-lunch/image24.png' },
+          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image16.jpg' },
+          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image20.jpg' },
+          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image24.png' },
         ]
       }
     ]
@@ -1847,7 +1851,7 @@ function renderChildWeek(child, wi) {
                       ${opt.gf ? `<span class="meal-gf-badge">${escAttr(opt.gf)}</span>` : ''}
                     </div>
                     <div class="meal-desc">${escAttr(opt.desc)}</div>
-                    <span class="meal-allergen">Allergens: ${escAttr(opt.allergens)}</span>
+                    ${opt.free ? `<span class="meal-allergen" title="${escAttr(opt.free.split(',').map(c => DIET_KEY[c] || c).join(', '))}">${escAttr(opt.free.split(',').join(' · '))}</span>` : ''}
                   </div>
                   <div class="meal-price-col">$${MEAL_PRICE.toFixed(2)}</div>
                 </div>`;
