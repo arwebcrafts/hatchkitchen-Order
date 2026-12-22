@@ -900,7 +900,40 @@ button, input, select, textarea { font-family: inherit; }
   .meal-option-row { grid-template-columns: 28px 60px 1fr; }
   .meal-price-col { grid-column: 3; justify-self: start; }
   .camp-hero { height: 185px; }
+  .meal-img-col img { width: 60px; height: 60px; }
+  .week-row { gap: 10px; padding: 12px; }
+  .week-num { display: none; }
+  .week-dates { min-width: 0; font-size: .9rem; }
+  .week-right { flex-shrink: 1; min-width: 0; }
+  .week-cutoff, .week-countdown { font-size: .64rem; white-space: nowrap; }
+  .panel { min-width: 0; }
+  .prog-step { min-width: 0; flex: 0 0 auto; padding: 11px 8px; font-size: .66rem; white-space: nowrap; }
+  .prog-step.active { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
+  .prog-step .step-label { display: none; }
+  .prog-step.active .step-label { display: inline; }
+  .nav-back .nav-back-long { display: none; }
+  .mobile-total-bar.show { display: flex; }
+  body.has-mobile-bar .site-footer { padding-bottom: 84px; }
 }
+.mobile-total-bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 95; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--cream); box-shadow: 0 -8px 24px rgba(0,0,0,.18); }
+.mobile-total-bar .mtb-amt { font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; color: var(--gold); }
+.mobile-total-bar .mtb-sub { font-family: var(--f-mono); font-size: .68rem; opacity: .7; }
+.mobile-total-bar button { border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 700; background: var(--gold); color: var(--ink); font-size: .85rem; cursor: pointer; }
+
+/* Photo zoom */
+.meal-img-col { position: relative; }
+.meal-img-col button { all: unset; cursor: zoom-in; display: block; border-radius: var(--radius-sm); }
+.meal-img-col button:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 2px; }
+.meal-img-col .zoom-hint { position: absolute; right: 3px; bottom: 3px; width: 18px; height: 18px; border-radius: 50%; background: rgba(18,17,16,.72); color: #fff; font-size: 10px; line-height: 18px; text-align: center; pointer-events: none; }
+.photo-lightbox { position: fixed; inset: 0; z-index: 2000; background: rgba(18,17,16,.86); display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.photo-lightbox.open { opacity: 1; pointer-events: auto; }
+.photo-lightbox figure { margin: 0; max-width: min(520px, 100%); text-align: center; }
+.photo-lightbox img { max-width: 100%; max-height: 78vh; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.45); background: #222; }
+.photo-lightbox figcaption { color: #F5F1E3; margin-top: 12px; font-weight: 600; font-size: .95rem; }
+.photo-lightbox .lb-close { position: absolute; top: 14px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 22px; cursor: pointer; }
+.meal-option-row:focus-visible, .week-row:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: -2px; }
+#step-success { scroll-margin-top: 110px; }
+.success-email-note { text-align: center; color: var(--ink-soft); font-size: .88rem; margin: -6px 0 18px; }
 </style>
 </head>
 <body>
@@ -946,7 +979,7 @@ button, input, select, textarea { font-family: inherit; }
         <span class="brand-sub">HOT LUNCH PILOT</span>
       </span>
     </a>
-    <a class="nav-back" href="index.html">← Back to Hatch Kitchen</a>
+    <a class="nav-back" href="index.html">← Back<span class="nav-back-long"> to Hatch Kitchen</span></a>
   </div>
 </header>
 
@@ -964,10 +997,10 @@ button, input, select, textarea { font-family: inherit; }
 <!-- Progress Bar -->
 <div class="progress-wrap" id="progress-wrap">
   <div class="progress-inner">
-    <div class="prog-step active" id="prog-1" onclick="jumpToStep(1)"><span class="step-dot">1</span> Student &amp; Room</div>
-    <div class="prog-step" id="prog-2" onclick="jumpToStep(2)"><span class="step-dot">2</span> Weeks &amp; Meals</div>
-    <div class="prog-step" id="prog-3" onclick="jumpToStep(3)"><span class="step-dot">3</span> Parent Info</div>
-    <div class="prog-step" id="prog-4" onclick="jumpToStep(4)"><span class="step-dot">4</span> Review &amp; Pay</div>
+    <div class="prog-step active" id="prog-1" onclick="jumpToStep(1)"><span class="step-dot">1</span> <span class="step-label">Student &amp; Room</span></div>
+    <div class="prog-step" id="prog-2" onclick="jumpToStep(2)"><span class="step-dot">2</span> <span class="step-label">Weeks &amp; Meals</span></div>
+    <div class="prog-step" id="prog-3" onclick="jumpToStep(3)"><span class="step-dot">3</span> <span class="step-label">Parent Info</span></div>
+    <div class="prog-step" id="prog-4" onclick="jumpToStep(4)"><span class="step-dot">4</span> <span class="step-label">Review &amp; Pay</span></div>
   </div>
 </div>
 
@@ -1200,12 +1233,23 @@ button, input, select, textarea { font-family: inherit; }
         <div class="confirm-row confirm-total"><span class="c-label">Total Paid</span><span class="c-val" id="confirm-total">—</span></div>
       </div>
 
+      <p class="success-email-note" id="confirm-email-note"></p>
       <div style="text-align:center;">
         <a class="btn btn-primary" href="index.html">Return to Hatch Kitchen</a>
       </div>
     </div>
   </div>
 
+</div>
+
+<div class="mobile-total-bar" id="mobile-total-bar" aria-live="polite">
+  <div><div class="mtb-amt" id="mtb-amt">$0.00</div><div class="mtb-sub" id="mtb-sub">0 meals · incl. tax</div></div>
+  <button type="button" id="mtb-btn" onclick="mobileBarContinue()">Continue →</button>
+</div>
+
+<div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Meal photo" onclick="if(event.target===this)closePhoto()">
+  <button type="button" class="lb-close" aria-label="Close photo" onclick="closePhoto()">&times;</button>
+  <figure><img id="photo-lightbox-img" alt=""><figcaption id="photo-lightbox-cap"></figcaption></figure>
 </div>
 
 <!-- Footer -->
@@ -1329,7 +1373,7 @@ const WEEKS = [
       {
         day: 'Mon · Jan 4',
         options: [
-          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.png' },
+          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.jpg' },
           { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image18.jpg' },
           { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image19.jpg' },
         ]
@@ -1380,7 +1424,7 @@ const WEEKS = [
         options: [
           { name: 'Pasta with meatballs', desc: 'Rotini and meatballs with marinara sauce.', free: 'DF,SF,NF', gf: '', img: 'images/hot-lunch/image11.jpg' },
           { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', free: 'DF,SF,NF,EF', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
-          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image24.png' },
+          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image24.jpg' },
         ]
       },
       {
@@ -1394,7 +1438,7 @@ const WEEKS = [
       {
         day: 'Thu · Jan 14',
         options: [
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.png' },
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.jpg' },
           { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image20.jpg' },
           { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak over white rice with black beans and grilled onions.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image6.jpg' },
         ]
@@ -1411,7 +1455,7 @@ const WEEKS = [
       {
         day: 'Mon · Jan 18',
         options: [
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.png' },
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.jpg' },
           { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image18.jpg' },
           { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image19.jpg' },
         ]
@@ -1452,7 +1496,7 @@ const WEEKS = [
       {
         day: 'Mon · Jan 25',
         options: [
-          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.png' },
+          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.jpg' },
           { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image18.jpg' },
           { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image19.jpg' },
         ]
@@ -1478,7 +1522,7 @@ const WEEKS = [
         options: [
           { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image16.jpg' },
           { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image20.jpg' },
-          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image24.png' },
+          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image24.jpg' },
         ]
       }
     ]
@@ -1667,6 +1711,7 @@ function removeChild(id) {
 }
 
 function updateChildField(id, field, val) {
+  clearFormIssue();
   const c = children.find(x => x.id === id);
   if (!c) return;
   c[field] = val;
@@ -1697,7 +1742,7 @@ function renderChildren() {
           <div class="child-badge">
             <div class="child-avatar">${idx + 1}</div>
             <div>
-              <div class="child-title-name">${fullName || `Student ${idx + 1}`}</div>
+              <div class="child-title-name">${escAttr(fullName) || `Student ${idx + 1}`}</div>
               <div class="child-meta">${metaParts.length ? metaParts.join(' · ') : 'Enter details below'}</div>
             </div>
           </div>
@@ -1758,7 +1803,7 @@ function buildWeekGrid() {
       else { countdown = `${Math.max(0, hoursLeft)}h left — order soon!`; cdClass = 'critical'; }
     }
     return `
-      <div class="week-row ${locked ? 'locked' : ''}" id="week-row-${i}" onclick="${locked ? '' : `toggleWeek(${i})`}">
+      <div class="week-row ${locked ? 'locked' : ''}" id="week-row-${i}" ${locked ? 'aria-disabled="true"' : `role="checkbox" tabindex="0" aria-checked="false" onclick="toggleWeek(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWeek(${i})}"`}>
         <div class="week-num">WK ${i + 1}</div>
         <div class="week-dates">${w.label}<br><span style="font-weight:500;font-size:.82rem;color:inherit;opacity:.75;">${w.dates} · Mon–Thu</span></div>
         <div class="week-right">
@@ -1771,9 +1816,11 @@ function buildWeekGrid() {
 }
 
 function toggleWeek(weekIdx) {
+  clearFormIssue();
   const row = document.getElementById(`week-row-${weekIdx}`);
   const isSelected = row.classList.contains('selected');
   row.classList.toggle('selected');
+  row.setAttribute('aria-checked', String(!isSelected));
   row.querySelector('.week-check').textContent = isSelected ? '' : '✓';
   if (isSelected) {
     children.forEach(c => { if (selections[c.id]) selections[c.id][weekIdx] = {}; });
@@ -1841,9 +1888,9 @@ function renderChildWeek(child, wi) {
             ${d.options.map((opt, oi) => {
               const isSel = pickedOpt === oi;
               return `
-                <div class="meal-option-row ${isSel ? 'selected' : ''}" onclick="toggleMealOption(${child.id},${wi},${di},${oi})">
+                <div class="meal-option-row ${isSel ? 'selected' : ''}" role="radio" tabindex="0" aria-checked="${isSel}" onclick="toggleMealOption(${child.id},${wi},${di},${oi})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMealOption(${child.id},${wi},${di},${oi})}">
                   <div class="meal-radio"></div>
-                  <div class="meal-img-col"><img src="${opt.img}" alt="${escAttr(opt.name)}" loading="lazy"></div>
+                  <div class="meal-img-col"><button type="button" aria-label="View photo: ${escAttr(opt.name)}" onclick="event.stopPropagation();openPhoto('${opt.img}', this.querySelector('img').alt)" onkeydown="event.stopPropagation()"><img src="${opt.img.replace('images/hot-lunch/', 'images/hot-lunch/thumb/')}" alt="${escAttr(opt.name)}" loading="lazy" width="72" height="72" decoding="async"></button><span class="zoom-hint" aria-hidden="true">&#x2922;</span></div>
                   <div class="meal-info-col">
                     <div class="meal-opt-tag">Hatch Option ${oi + 1}</div>
                     <div class="meal-name">
@@ -1866,6 +1913,18 @@ function renderChildWeek(child, wi) {
     </div>`;
 }
 
+// Re-draw only the week block that changed, so the page doesn't jump or reload photos.
+function refreshWeekBlock(childId, wi) {
+  clearFormIssue();
+  const block = document.getElementById(`cwb-${childId}-${wi}`);
+  const child = children.find(c => c.id === childId);
+  if (!block || !child) { renderMealBuilder(); renderSummary(); return; }
+  const focusedIdx = [...block.querySelectorAll('.meal-option-row')].indexOf(document.activeElement);
+  block.outerHTML = renderChildWeek(child, wi);
+  if (focusedIdx >= 0) document.getElementById(`cwb-${childId}-${wi}`)?.querySelectorAll('.meal-option-row')[focusedIdx]?.focus({ preventScroll: true });
+  renderSummary();
+}
+
 function toggleMealOption(childId, wi, di, oi) {
   if (!selections[childId][wi]) selections[childId][wi] = {};
   if (selections[childId][wi][di] === oi) {
@@ -1873,22 +1932,33 @@ function toggleMealOption(childId, wi, di, oi) {
   } else {
     selections[childId][wi][di] = oi;
   }
-  renderMealBuilder();
-  renderSummary();
+  refreshWeekBlock(childId, wi);
 }
 
 function selectOptionAllDays(childId, wi, oi) {
   if (!selections[childId][wi]) selections[childId][wi] = {};
   WEEKS[wi].days.forEach((_, di) => { selections[childId][wi][di] = oi; });
-  renderMealBuilder();
-  renderSummary();
+  refreshWeekBlock(childId, wi);
 }
 
 function clearAllDays(childId, wi) {
   selections[childId][wi] = {};
-  renderMealBuilder();
-  renderSummary();
+  refreshWeekBlock(childId, wi);
 }
+
+function openPhoto(src, caption) {
+  const lb = document.getElementById('photo-lightbox');
+  document.getElementById('photo-lightbox-img').src = src;
+  document.getElementById('photo-lightbox-img').alt = caption || '';
+  document.getElementById('photo-lightbox-cap').textContent = caption || '';
+  lb.classList.add('open');
+  lb.querySelector('.lb-close').focus();
+}
+function closePhoto() {
+  document.getElementById('photo-lightbox').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePhoto(); });
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#step-3, #step-4')) clearFormIssue(); });
 
 // ---------------------------------------------------------------
 // TOTALS, DISCOUNT & 9.75% SALES TAX
@@ -1994,6 +2064,22 @@ function renderSummary() {
 
   const payAmt = document.getElementById('pay-btn-amt');
   if (payAmt) payAmt.textContent = `$${total.toFixed(2)}`;
+  updateMobileBar(total, totalMeals);
+}
+
+// Phones: the order summary sits below the form, so keep the running total visible at the bottom.
+function updateMobileBar(total, totalMeals) {
+  const bar = document.getElementById('mobile-total-bar');
+  if (!bar) return;
+  const show = totalMeals > 0 && (currentStep === 2 || currentStep === 3);
+  bar.classList.toggle('show', show);
+  document.body.classList.toggle('has-mobile-bar', show);
+  document.getElementById('mtb-amt').textContent = `$${total.toFixed(2)}`;
+  document.getElementById('mtb-sub').textContent = `${totalMeals} meal${totalMeals !== 1 ? 's' : ''} · incl. tax`;
+  document.getElementById('mtb-btn').textContent = currentStep === 3 ? 'Review & Pay →' : 'Continue →';
+}
+function mobileBarContinue() {
+  goToStep(currentStep + 1);
 }
 
 // ---------------------------------------------------------------
@@ -2289,11 +2375,15 @@ function showSuccess(intent, totals) {
   document.getElementById('confirm-discount').textContent = totals.discount > 0 ? `-$${totals.discount.toFixed(2)}` : '$0.00';
   document.getElementById('confirm-tax').textContent      = `$${totals.tax.toFixed(2)}`;
   document.getElementById('confirm-total').textContent    = `$${totals.total.toFixed(2)}`;
+  document.getElementById('confirm-email-note').textContent =
+    `A receipt with every meal was emailed to ${parentInfo.email}. Not in your inbox? Check spam, or call (424) 455-3195.`;
 
   document.getElementById('progress-wrap').style.display = 'none';
   document.querySelectorAll('.step-page').forEach(p => p.classList.remove('active'));
   document.getElementById('step-success').classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  currentStep = 5;
+  updateMobileBar(0, 0);
+  document.getElementById('step-success').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 </script>
 </body>

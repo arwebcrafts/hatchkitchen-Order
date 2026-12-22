@@ -303,7 +303,7 @@ function formatHotLunchOrder(pi, cardLast4, cardBrand) {
     dashboardNotes: m.dashboard_notes || '',
     flagged: m.dashboard_flagged === 'true',
     created: pi.created,
-    week: m.weeks || [...new Set(meals.map((x) => x.week))].sort().map((w) => 'Week of ' + w.slice(5)).join(', '),
+    week: [...new Set(meals.map((x) => x.week))].sort().map((w) => 'Wk of ' + new Date(w + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })).join(', ') || m.weeks || '',
     residentName: kids.map((k) => k.name).join(', ') || m.children || '',
     customerName: m.customer_name || '',
     customerEmail: m.customer_email || '',
