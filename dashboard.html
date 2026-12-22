@@ -1119,10 +1119,7 @@ input, select, textarea { font: inherit; }
         📋 Village Orders <span class="dash-tab-badge" id="tab-orders-count">0</span>
       </button>
       <button class="dash-tab" data-tab="hotlunch" onclick="switchTab('hotlunch')">
-        🍎 Hot Lunch <span class="dash-tab-badge" id="tab-hotlunch-count">0</span>
-      </button>
-      <button class="dash-tab" data-tab="thanksgiving" onclick="switchTab('thanksgiving')">
-        🦃 Thanksgiving Pre-Orders <span class="dash-tab-badge" id="tab-thanksgiving-count">0</span>
+        🍎 PRESSMAN <span class="dash-tab-badge" id="tab-hotlunch-count">0</span>
       </button>
       <button class="dash-tab" data-tab="abandoned" onclick="switchTab('abandoned')">
         👻 Abandoned <span class="dash-tab-badge" id="tab-abandoned-count">0</span>
@@ -1157,7 +1154,7 @@ input, select, textarea { font: inherit; }
         </div>
       </div>
 
-      <!-- Hot Lunch: kitchen prep summary (visible on Hot Lunch tab only) -->
+      <!-- Hot Lunch: kitchen prep summary (visible on PRESSMAN tab only) -->
       <div id="hl-panel" style="display:none; margin-bottom:14px; background:rgba(243,196,87,.07); border:1px solid rgba(243,196,87,.22); border-radius:var(--radius-md); padding:14px 18px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
           <div>
@@ -1740,7 +1737,7 @@ function renderStats() {
   const hlOrders = orders.filter(o => o.orderType === 'hotlunch');
 
   document.getElementById('stat-total').textContent = paidOrders.length;
-  document.getElementById('stat-total-sub').textContent = `${villageOrders.length} Village · ${hlOrders.length} Hot Lunch · ${tgOrders.length} Thanksgiving`;
+  document.getElementById('stat-total-sub').textContent = `${villageOrders.length} Village · ${hlOrders.length} PRESSMAN` + (tgOrders.length ? ` · ${tgOrders.length} Thanksgiving` : '');
   document.getElementById('stat-revenue').textContent = '$' + revenue.toFixed(2);
   document.getElementById('stat-revenue-sub').textContent = `From ${paidOrders.length} orders`;
   document.getElementById('stat-pending').textContent = pending;
@@ -1986,7 +1983,7 @@ function openModal(order) {
   `;
 
   if (order.orderType === 'hotlunch') {
-    document.getElementById('modal-title').textContent = '🍎 Hot Lunch Order — ' + (order.customerName || order.id.slice(0, 12));
+    document.getElementById('modal-title').textContent = '🍎 PRESSMAN Order — ' + (order.customerName || order.id.slice(0, 12));
     document.getElementById('modal-body').innerHTML = hotLunchModalBody(order, dateStr, timeStr);
   }
 
