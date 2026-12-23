@@ -1077,6 +1077,7 @@ body.sidebar-collapsed .sidebar-collapse .dash-tab-icon { transform: rotate(180d
 .hl-room-name { font-weight:700; color:var(--cream); }
 .hl-kid { font-size:.8rem; color:rgba(245,241,227,.75); padding-left:10px; }
 .hl-alert { color:#F59E0B; font-weight:600; }
+.order-flag-test { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:4px; background:#F59E0B; color:#121110; font-size:.62rem; font-weight:800; letter-spacing:.05em; vertical-align:middle; }
 .order-flag-allergy { display:inline-block; margin-top:3px; padding:1px 7px; border-radius:999px; background:rgba(245,158,11,.14); color:#F59E0B; font-size:.66rem; font-weight:700; }
 </style>
 </head>
@@ -1784,7 +1785,7 @@ function renderOrdersTable() {
     return `<tr data-order-id="${esc(o.id)}" onclick="openModal(getOrderById('${esc(o.id)}'))">
       <td><div class="order-date">${dateStr}<br>${timeStr}</div></td>
       <td>
-        <div class="order-name">${esc(displayName)} ${isHl ? '<div class="order-name-sub">Students: ' + esc(o.residentName || '—') + '</div>' + (o.allergies ? '<span class="order-flag-allergy">⚠ ' + esc(o.allergies) + '</span>' : '') : ''} ${isTg ? '<span style="display:inline-block;padding:2px 6px;border-radius:4px;background:rgba(243,196,87,.15);color:var(--gold);font-size:.65rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:4px;">Thanksgiving</span>' : ''}</div>
+        <div class="order-name">${esc(displayName)} ${isHl && o.isTest ? '<span class="order-flag-test">TEST $1</span>' : ''}${isHl ? '<div class="order-name-sub">Students: ' + esc(o.residentName || '—') + '</div>' + (o.allergies ? '<span class="order-flag-allergy">⚠ ' + esc(o.allergies) + '</span>' : '') : ''} ${isTg ? '<span style="display:inline-block;padding:2px 6px;border-radius:4px;background:rgba(243,196,87,.15);color:var(--gold);font-size:.65rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:4px;">Thanksgiving</span>' : ''}</div>
       </td>
       <td class="hide-mobile">
         <div class="order-name">${esc(displayContactName)}</div>
@@ -2137,7 +2138,7 @@ function hlDateLabel(mondayStr, day) {
   return hlDate(mondayStr, day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
 function hlIsLive(o) {
-  return o.orderType === 'hotlunch' && o.paymentStatus === 'succeeded' && o.dashboardStatus !== 'cancelled';
+  return o.orderType === 'hotlunch' && o.paymentStatus === 'succeeded' && o.dashboardStatus !== 'cancelled' && !o.isTest;
 }
 
 function hotLunchModalBody(o, dateStr, timeStr) {
@@ -2162,7 +2163,7 @@ function hotLunchModalBody(o, dateStr, timeStr) {
       <ul class="modal-items-list">${rows.map(m => `<li><span class="modal-item-name">${esc(hlDateLabel(m.week, m.day))} — ${esc(m.meal)}</span></li>`).join('')}</ul></div>`;
   }).join('') || '<div style="color:rgba(245,241,227,.4)">Meal detail was not saved with this order (see the confirmation email).</div>';
 
-  return `
+  return `${o.isTest ? '<div style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:rgba(245,158,11,.15);border:1px solid #F59E0B;color:#F59E0B;font-weight:700;">TEST ORDER ($1.00). Not counted in kitchen prep, delivery sheets or the meal list. Refund it in Stripe when done.</div>' : ''}
     <div class="modal-section">
       <div class="modal-section-title">Payment</div>
       ${field('Total charged', '$' + o.amount.toFixed(2), 'mono" style="color:var(--gold);font-weight:800;font-size:1.2rem')}
@@ -2230,8 +2231,9 @@ function renderHotLunchPrep() {
   const live = orders.filter(hlIsLive);
   const meals = hlLiveMeals();
   const unpaid = orders.filter(o => o.orderType === 'hotlunch' && o.paymentStatus !== 'succeeded').length;
+  const tests = orders.filter(o => o.orderType === 'hotlunch' && o.isTest).length;
   document.getElementById('hl-panel-sub').textContent =
-    `Paid orders only · cancelled excluded` + (unpaid ? ` · ${unpaid} unpaid not counted` : '');
+    `Paid orders only · cancelled excluded` + (unpaid ? ` · ${unpaid} unpaid not counted` : '') + (tests ? ` · ${tests} test order${tests !== 1 ? 's' : ''} not counted` : '');
 
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const days = {};

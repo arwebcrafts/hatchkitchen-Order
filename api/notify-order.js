@@ -17,6 +17,8 @@
 const nodemailer = require('nodemailer');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
+const TEST_BANNER_HTML = '<p style="margin:0 0 16px;padding:10px 14px;background:#FEF3C7;border:1px solid #F59E0B;border-radius:8px;font-size:14px;font-weight:700;color:#92400E;">TEST ORDER ($1.00). No meals will be prepared or delivered.</p>';
+
 function isHotLunchOrder(order) {
   const t = String(order.type || '').toLowerCase();
   return order.source === 'hatch-hot-lunch-orders' || order.source === 'hatch-press27-orders' || t.includes('hot lunch');
@@ -64,6 +66,9 @@ module.exports = async function handler(req, res) {
     const paidCents = intent.amount_received || intent.amount;
     const paidFormatted = `$${(paidCents / 100).toFixed(2)}`;
     const currency = (intent.currency || 'usd').toUpperCase();
+    // TEST flag comes from the payment itself (set by the server), not from the browser
+    order.isTest = !!(intent.metadata && intent.metadata.hl_test === '1');
+    const testTag = order.isTest ? '[TEST $1] ' : '';
     const ctx = { order, paidFormatted, currency, paymentIntentId };
 
     // Create and verify SMTP connection
@@ -106,8 +111,8 @@ module.exports = async function handler(req, res) {
             ? `"${String(order.customerName).replace(/"/g, '')}" <${order.customerEmail}>`
             : order.customerEmail)
           : undefined,
-        subject: `[Hatch Kitchen] New ${order.type || 'order'} — ${paidFormatted}`,
-        text: buildOwnerText(ctx),
+        subject: `${testTag}[Hatch Kitchen] New ${order.type || 'order'} — ${paidFormatted}`,
+        text: (order.isTest ? 'TEST ORDER ($1.00). No meals will be prepared or delivered.\n\n' : '') + buildOwnerText(ctx),
         html: buildOwnerHtml(ctx),
       });
       results.ownerEmail = 'sent';
@@ -126,8 +131,8 @@ module.exports = async function handler(req, res) {
           from,
           to: order.customerEmail,
           replyTo: OWNER_EMAIL,
-          subject: `Your Hatch Kitchen order is confirmed — ${paidFormatted}`,
-          text: buildCustomerText({ ...ctx, firstName }),
+          subject: `${testTag}Your Hatch Kitchen order is confirmed — ${paidFormatted}`,
+          text: (order.isTest ? 'TEST ORDER ($1.00). No meals will be prepared or delivered.\n\n' : '') + buildCustomerText({ ...ctx, firstName }),
           html: buildCustomerHtml({ ...ctx, firstName }),
         });
         results.customerEmail = 'sent';
@@ -398,6 +403,7 @@ function buildOwnerHtml({ order, paidFormatted, currency, paymentIntentId }) {
       <div style="font-size:20px;font-weight:700;margin-top:4px;">New ${esc(order.type || 'order')} paid</div>
     </div>
     <div style="padding:22px;">
+      ${order.isTest ? TEST_BANNER_HTML : ''}
       <div style="font-size:28px;font-weight:800;margin-bottom:4px;">${esc(paidFormatted)}</div>
       <div style="color:#666;font-size:13px;margin-bottom:18px;">${esc(currency)} · Payment ${esc(paymentIntentId)}</div>
 
@@ -456,6 +462,7 @@ function buildCustomerHtml({ order, paidFormatted, currency, paymentIntentId, fi
       <div style="font-size:22px;font-weight:700;margin-top:4px;">Your order is confirmed</div>
     </div>
     <div style="padding:22px;">
+      ${order.isTest ? TEST_BANNER_HTML : ''}
       <p style="margin:0 0 12px;font-size:16px;line-height:1.5;">Hi ${esc(firstName)},</p>
       <p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#333;">
         Thanks for ordering with Hatch Kitchen. Your payment of <strong>${esc(paidFormatted)}</strong> is confirmed
