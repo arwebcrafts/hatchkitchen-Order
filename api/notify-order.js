@@ -17,6 +17,11 @@
 const nodemailer = require('nodemailer');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
+function isHotLunchOrder(order) {
+  const t = String(order.type || '').toLowerCase();
+  return order.source === 'hatch-hot-lunch-orders' || order.source === 'hatch-press27-orders' || t.includes('hot lunch');
+}
+
 const OWNER_EMAIL = process.env.OWNER_EMAIL || 'info@thehatchkitchen.com';
 
 module.exports = async function handler(req, res) {
@@ -85,10 +90,10 @@ module.exports = async function handler(req, res) {
 
     const results = { ownerEmail: null, customerEmail: null };
 
-    // 1) Kitchen alert — send to owner (plus elan@thehatchkitchen.com for Press27)
-    const isPress27 = order.source === 'hatch-press27-orders' || String(order.type || '').toLowerCase().includes('press27');
+    // 1) Kitchen alert — send to owner (plus elan@thehatchkitchen.com for school hot lunch)
+    const isHotLunch = isHotLunchOrder(order);
     const elanEmail = 'elan@thehatchkitchen.com';
-    const ownerRecipients = isPress27 && OWNER_EMAIL.toLowerCase() !== elanEmail
+    const ownerRecipients = isHotLunch && OWNER_EMAIL.toLowerCase() !== elanEmail
       ? `${OWNER_EMAIL}, ${elanEmail}`
       : OWNER_EMAIL;
     console.log('[notify-order] Sending owner email to:', ownerRecipients);
@@ -284,7 +289,7 @@ function buildOwnerText({ order, paidFormatted, currency, paymentIntentId }) {
     `Phone: ${order.customerPhone || '—'}`,
     order.extraContact ? `Also: ${order.extraContact}` : null,
     ``,
-    order.camp ? `Camp: ${order.camp}` : null,
+    order.camp ? `${isHotLunchOrder(order) ? 'Program' : 'Camp'}: ${order.camp}` : null,
     order.week ? `Week: ${order.week}` : null,
     order.children ? `Children: ${order.children}` : null,
     order.allergies ? `Allergies / diet: ${order.allergies}` : null,
@@ -305,7 +310,7 @@ function buildCustomerText({ order, paidFormatted, currency, paymentIntentId, fi
     .join('\n');
 
   const isVillage = String(order.type || '').toLowerCase().includes('village');
-  const isPress27 = order.source === 'hatch-press27-orders' || String(order.type || '').toLowerCase().includes('press27');
+  const isHotLunch = isHotLunchOrder(order);
 
   const pricingLines = [];
   if (order.subtotal != null) pricingLines.push(`Subtotal: $${Number(order.subtotal).toFixed(2)}`);
@@ -319,8 +324,8 @@ function buildCustomerText({ order, paidFormatted, currency, paymentIntentId, fi
     ``,
     isVillage
       ? `Pickup: Meals at the Village refrigerator (#303).`
-      : isPress27
-        ? `Your Press27 hot lunches will be delivered on the days you selected.`
+      : isHotLunch
+        ? `Your child's hot lunches will be served at school on the days you selected.`
         : `Your camp lunches will be delivered on the days you selected.`,
     ``,
     order.camp ? `Program: ${order.camp}` : null,
@@ -345,16 +350,27 @@ function buildCustomerText({ order, paidFormatted, currency, paymentIntentId, fi
     .join('\n');
 }
 
+// Hot lunch details arrive as "dates (n meals) — Mon · Jan 11: Meal | Tue · Jan 12: Meal".
+// Show one meal per line so parents and the kitchen can scan them.
+function formatDetailHtml(detail, hotLunch) {
+  if (!hotLunch) return esc(detail);
+  const [head, ...rest] = String(detail).split(' — ');
+  const days = rest.join(' — ').split(' | ').filter(Boolean);
+  if (!days.length) return esc(detail);
+  return esc(head) + days.map((d) => '<br>&bull; ' + esc(d)).join('');
+}
+
 function buildItemRowsHtml(order, { showDiscount = false } = {}) {
+  const hotLunch = isHotLunchOrder(order);
   return itemLines(order)
     .map((item) => {
       const disc = showDiscount && item.discountNum
-        ? `<br><span style="color:#b91c1c;font-size:12px;">Discount -$${item.discountNum.toFixed(2)}</span>`
+        ? `<br><span style="color:#1F7A3E;font-size:12px;font-weight:600;">10% full-week discount -$${item.discountNum.toFixed(2)}</span>`
         : '';
       return `<tr>
         <td style="padding:8px 12px;border-bottom:1px solid #eee;">
           <strong>${esc(item.label)}</strong>
-          ${item.detail ? `<br><span style="color:#666;font-size:12px;">${esc(item.detail)}</span>` : ''}
+          ${item.detail ? `<br><span style="color:#666;font-size:12px;line-height:1.6;">${formatDetailHtml(item.detail, hotLunch)}</span>` : ''}
           ${disc}
         </td>
         <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap;">${esc(item.amt)}</td>
@@ -364,13 +380,14 @@ function buildItemRowsHtml(order, { showDiscount = false } = {}) {
 }
 
 function buildOwnerHtml({ order, paidFormatted, currency, paymentIntentId }) {
+  const isHotLunch = isHotLunchOrder(order);
   const itemRows = buildItemRowsHtml(order, { showDiscount: true });
   const meta = [
-    order.camp ? `<tr><td style="padding:4px 0;color:#666;">Camp</td><td style="padding:4px 0;">${esc(order.camp)}</td></tr>` : '',
-    order.week ? `<tr><td style="padding:4px 0;color:#666;">Week</td><td style="padding:4px 0;">${esc(order.week)}</td></tr>` : '',
-    order.children ? `<tr><td style="padding:4px 0;color:#666;">Children</td><td style="padding:4px 0;">${esc(order.children)}</td></tr>` : '',
-    order.allergies ? `<tr><td style="padding:4px 0;color:#666;">Diet / allergies</td><td style="padding:4px 0;">${esc(order.allergies)}</td></tr>` : '',
-    order.specialRequests ? `<tr><td style="padding:4px 0;color:#666;">Requests</td><td style="padding:4px 0;">${esc(order.specialRequests)}</td></tr>` : '',
+    order.camp ? `<tr><td style="padding:4px 12px 4px 0;color:#666;white-space:nowrap;vertical-align:top;">${isHotLunch ? 'Program' : 'Camp'}</td><td style="padding:4px 0;">${esc(order.camp)}</td></tr>` : '',
+    order.week ? `<tr><td style="padding:4px 12px 4px 0;color:#666;white-space:nowrap;vertical-align:top;">Week</td><td style="padding:4px 0;">${esc(order.week)}</td></tr>` : '',
+    order.children ? `<tr><td style="padding:4px 12px 4px 0;color:#666;white-space:nowrap;vertical-align:top;">Children</td><td style="padding:4px 0;">${isHotLunch ? esc(order.children).split('; ').join('<br>') : esc(order.children)}</td></tr>` : '',
+    order.allergies ? `<tr><td style="padding:4px 12px 4px 0;color:#666;white-space:nowrap;vertical-align:top;">Diet / allergies</td><td style="padding:4px 0;">${esc(order.allergies)}</td></tr>` : '',
+    order.specialRequests ? `<tr><td style="padding:4px 12px 4px 0;color:#666;white-space:nowrap;vertical-align:top;">Requests</td><td style="padding:4px 0;">${esc(order.specialRequests)}</td></tr>` : '',
   ].join('');
 
   return `<!doctype html>
@@ -403,7 +420,7 @@ function buildOwnerHtml({ order, paidFormatted, currency, paymentIntentId }) {
         </tr>
       </table>
 
-      ${order.notes ? `<p style="margin-top:16px;padding:12px;background:#f7f5f0;border-radius:8px;font-size:13px;"><strong>Notes</strong><br>${esc(order.notes)}</p>` : ''}
+      ${order.notes ? `<p style="margin-top:16px;padding:12px;background:#f7f5f0;border-radius:8px;font-size:13px;"><strong>Notes</strong><br><span style="white-space:pre-line;">${esc(order.notes)}</span></p>` : ''}
     </div>
   </div>
 </body></html>`;
@@ -412,11 +429,11 @@ function buildOwnerHtml({ order, paidFormatted, currency, paymentIntentId }) {
 function buildCustomerHtml({ order, paidFormatted, currency, paymentIntentId, firstName }) {
   const itemRows = buildItemRowsHtml(order, { showDiscount: true });
   const isVillage = String(order.type || '').toLowerCase().includes('village');
-  const isPress27 = order.source === 'hatch-press27-orders' || String(order.type || '').toLowerCase().includes('press27');
+  const isHotLunch = isHotLunchOrder(order);
   const fulfillment = isVillage
     ? 'Pickup at the Village refrigerator (#303).'
-    : isPress27
-      ? 'Your Press27 hot lunches will be delivered on the days you selected.'
+    : isHotLunch
+      ? 'Your child\'s hot lunches will be served at school on the days you selected.'
       : 'Your camp lunches will be delivered on the days you selected.';
 
   const extraRows = [
@@ -426,9 +443,9 @@ function buildCustomerHtml({ order, paidFormatted, currency, paymentIntentId, fi
   ].join('');
 
   const meta = [
-    order.camp ? `<tr><td style="padding:4px 0;color:#666;">Camp</td><td style="padding:4px 0;">${esc(order.camp)}</td></tr>` : '',
-    order.week ? `<tr><td style="padding:4px 0;color:#666;">Week</td><td style="padding:4px 0;">${esc(order.week)}</td></tr>` : '',
-    order.children ? `<tr><td style="padding:4px 0;color:#666;">Children</td><td style="padding:4px 0;">${esc(order.children)}</td></tr>` : '',
+    order.camp ? `<tr><td style="padding:4px 12px 4px 0;color:#666;white-space:nowrap;vertical-align:top;">${isHotLunch ? 'Program' : 'Camp'}</td><td style="padding:4px 0;">${esc(order.camp)}</td></tr>` : '',
+    order.week ? `<tr><td style="padding:4px 12px 4px 0;color:#666;white-space:nowrap;vertical-align:top;">Week</td><td style="padding:4px 0;">${esc(order.week)}</td></tr>` : '',
+    order.children ? `<tr><td style="padding:4px 12px 4px 0;color:#666;white-space:nowrap;vertical-align:top;">Children</td><td style="padding:4px 0;">${isHotLunch ? esc(order.children).split('; ').join('<br>') : esc(order.children)}</td></tr>` : '',
   ].join('');
 
   return `<!doctype html>

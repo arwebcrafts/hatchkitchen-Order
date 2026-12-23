@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
       try {
         const result = await stripe.paymentIntents.list(params);
         const villageOrders = (result.data || []).filter(
-          (pi) => pi.metadata && (pi.metadata.source === 'hatch-village-orders' || pi.metadata.source === 'hatch-press27-orders')
+          (pi) => pi.metadata && (pi.metadata.source === 'hatch-village-orders' || isHotLunchSource(pi.metadata.source))
         );
 
         let filteredVillage = villageOrders;
@@ -105,6 +105,8 @@ module.exports = async function handler(req, res) {
                 cardBrand = charge?.payment_method_details?.card?.brand || '';
               }
             } catch (_) {}
+
+            if (isHotLunchSource(pi.metadata.source)) return formatHotLunchOrder(pi, cardLast4, cardBrand);
 
             return {
               id: pi.id,
@@ -256,4 +258,63 @@ function setCors(req, res) {
   }
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+}
+
+// ── School hot lunch orders ────────────────────────────────────────────
+// Sources: 'hatch-hot-lunch-orders' (current) and 'hatch-press27-orders' (earlier test orders).
+function isHotLunchSource(src) {
+  return src === 'hatch-hot-lunch-orders' || src === 'hatch-press27-orders';
+}
+
+// Rebuilds children + per-day meals from the payment metadata saved at checkout
+// (hl_child_N = "name|age|room|class", hl_meals_N = lines "childNo|weekMonday|Day|Meal").
+function formatHotLunchOrder(pi, cardLast4, cardBrand) {
+  const m = pi.metadata || {};
+  const kids = [];
+  for (let i = 1; i <= 12; i++) {
+    const raw = m['hl_child_' + i];
+    if (!raw) break;
+    const [name, age, room, klass] = raw.split('|');
+    kids.push({ name: name || '', age: age || '', room: room || '', className: klass || '' });
+  }
+  const meals = [];
+  for (let i = 1; i <= 40; i++) {
+    const chunk = m['hl_meals_' + i];
+    if (!chunk) break;
+    chunk.split('\n').forEach((line) => {
+      const [kid, week, day, ...rest] = line.split('|');
+      if (!week || !day) return;
+      const child = kids[Number(kid) - 1];
+      meals.push({ child: child ? child.name : '', week, day, meal: rest.join('|') });
+    });
+  }
+  const total = (pi.amount_received || pi.amount) / 100;
+  return {
+    id: pi.id,
+    orderType: 'hotlunch',
+    amount: total,
+    subtotal: Number(m.subtotal) || 0,
+    discount: Number(m.discount) || 0,
+    tax: Number(m.tax) || 0,
+    taxRate: m.tax_rate || '9.75%',
+    currency: (pi.currency || 'usd').toUpperCase(),
+    paymentStatus: pi.status,
+    dashboardStatus: m.dashboard_status || 'new',
+    dashboardNotes: m.dashboard_notes || '',
+    flagged: m.dashboard_flagged === 'true',
+    created: pi.created,
+    week: [...new Set(meals.map((x) => x.week))].sort().map((w) => 'Wk of ' + new Date(w + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })).join(', ') || m.weeks || '',
+    residentName: kids.map((k) => k.name).join(', ') || m.children || '',
+    customerName: m.customer_name || '',
+    customerEmail: m.customer_email || '',
+    customerPhone: m.customer_phone || '',
+    allergies: m.allergies || '',
+    specialRequests: m.parent_notes || '',
+    items: m.children || '',
+    itemCount: Number(m.total_meals) || meals.length,
+    children: kids,
+    meals,
+    cardLast4,
+    cardBrand,
+  };
 }
