@@ -1053,7 +1053,7 @@ button, input, select, textarea { font-family: inherit; }
       <div class="panel">
         <div class="panel-title"><span class="num">2</span> Select Weeks (Jan 4 – Jan 28)</div>
         <p class="hint" style="margin-bottom:14px;">Select one or more weeks to order for the month in a single checkout. Week 1 closes <strong>Dec 31 at 12:00 AM PT</strong>; subsequent weeks close <strong id="cutoff-rule-label">Thursday prior at 5:00 PM PT</strong>.</p>
-        <p class="hint" style="margin-bottom:14px;"><strong>Dietary key:</strong> GF gluten-free · DF dairy-free · SF soy-free · NF nut-free · EF egg-free · V vegetarian. A meal is free of the items shown; if a code is missing, the meal is not free of it. Please ask us if you are unsure about an allergy.</p>
+        <p class="hint" style="margin-bottom:14px;"><strong>Dietary key:</strong> GF gluten-free · DF dairy-free · SF soy-free · NF nut-free · EF egg-free. A meal is free of the items shown; if a code is missing, the meal is not free of it. Please ask us if you are unsure about an allergy.</p>
         <div class="week-grid" id="week-grid"></div>
       </div>
 
@@ -1358,9 +1358,9 @@ const CLASS_OPTIONS = [
 ];
 
 // ---------------------------------------------------------------
-// MENU DATA — Extracted from JANUARY HOT LUNCH PILOT SCHEUDLE (2).xlsx
-// Tab 1: MEAL SCHEDULE (Mon–Thu, Week 4 repeats Week 1 rotation)
-// Tab 2: MEAL DESCRIPTION WITH PHOTOS (24 embedded images in images/hot-lunch/)
+// MENU DATA — from JANUARY_HOT_LUNCH_PILOT_SCHEUDLE_UPDATED.xlsx (client update 12/22)
+// Tab "MEAL SCHEDULE (UPDATED 1222)": four-week rotation, Mon–Thu, 3 options a day
+// Tab "Pilot Menu with Photos": descriptions, dietary codes, photos (images/hot-lunch/jan27/)
 // ---------------------------------------------------------------
 const WEEKS = [
   {
@@ -1373,35 +1373,35 @@ const WEEKS = [
       {
         day: 'Mon · Jan 4',
         options: [
-          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.jpg' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image18.jpg' },
-          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image19.jpg' },
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image13.jpg' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image25.jpg' },
+          { name: 'Beans, rice and cheese burrito', desc: 'A flour tortilla filled with black beans, rice, and cheese, with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image17.jpg' },
         ]
       },
       {
         day: 'Tue · Jan 5',
         options: [
-          { name: 'Pasta with beef bolognese', desc: 'Rotini with beef Bolognese sauce.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image3.jpg' },
-          { name: 'Chicken Caesar salad', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing.', free: 'DF,SF,NF,EF', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
-          { name: 'Ground taco beef over rice and beans (GF)', desc: 'Seasoned ground taco beef with white rice and black beans.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image2.jpg' },
+          { name: 'Pasta with beef bolognese', desc: 'Rotini with beef Bolognese sauce, with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image2.jpg' },
+          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image5.jpg' },
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon bites over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image26.jpg' },
         ]
       },
       {
         day: 'Wed · Jan 6',
         options: [
-          { name: 'Steak and rice bowl (GF)', desc: 'Steak over white rice with black beans and grilled onions, served with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image7.jpg' },
-          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image21.jpg' },
-          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini and shredded chicken with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image10.jpg' },
+          { name: 'Chicken nuggets and tater tots', desc: 'Golden chicken nuggets and tater tots with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image7.jpg' },
+          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak, black beans, and grilled onions over white rice, with fresh veggies and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image23.jpg' },
+          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image3.jpg' },
         ]
       },
       {
         day: 'Thu · Jan 7',
         options: [
-          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image16.jpg' },
-          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger and tater tots with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image17.jpg' },
-          { name: 'Chicken nuggets & tater tots', desc: 'Chicken nuggets and tater tots with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image14.jpg' },
+          { name: 'Hamburger with tater tots', desc: 'Beef hamburger and tater tots with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/jan27/image1.jpg' },
+          { name: 'Pasta with meatballs', desc: 'Rotini and meatballs in marinara, with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image16.jpg' },
+          { name: 'Chicken sausage sticks (GF)', desc: 'Chicken sausage sticks with potato wedges, fresh fruit, and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image8.jpg' },
         ]
-      }
+      },
     ]
   },
   {
@@ -1414,35 +1414,35 @@ const WEEKS = [
       {
         day: 'Mon · Jan 11',
         options: [
-          { name: 'Teriyaki salmon and rice bowl (GF)', desc: 'Teriyaki salmon over white rice with fresh veggie sticks and ranch on the side.', free: 'GF,DF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image13.jpg' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image18.jpg' },
-          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image19.jpg' },
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon bites over white rice with fresh veggies and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image13.jpg' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image25.jpg' },
+          { name: 'Beans, rice and cheese burrito', desc: 'A flour tortilla filled with black beans, rice, and cheese, with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image17.jpg' },
         ]
       },
       {
         day: 'Tue · Jan 12',
         options: [
-          { name: 'Pasta with meatballs', desc: 'Rotini and meatballs with marinara sauce.', free: 'DF,SF,NF', gf: '', img: 'images/hot-lunch/image11.jpg' },
-          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', free: 'DF,SF,NF,EF', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
-          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image24.jpg' },
+          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini with shredded chicken, fresh fruit, and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image19.jpg' },
+          { name: 'BBQ chicken and rice bowl (GF)', desc: 'BBQ chicken and black beans over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image10.jpg' },
+          { name: 'Hamburger with tater tots', desc: 'Beef hamburger and tater tots with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/jan27/image1.jpg' },
         ]
       },
       {
         day: 'Wed · Jan 13',
         options: [
-          { name: 'BBQ chicken and rice bowl (GF)', desc: 'BBQ chicken over white rice with black beans.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image5.jpg' },
-          { name: 'Chicken sausage patties (GF)', desc: 'Chicken sausage patties with potato wedges and sautéed mixed vegetables.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image15.jpg' },
-          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image20.jpg' },
+          { name: 'Pasta with meatballs', desc: 'Rotini and meatballs in marinara, with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image16.jpg' },
+          { name: 'Chicken sausage sticks (GF)', desc: 'Chicken sausage sticks with potato wedges, fresh fruit, and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image8.jpg' },
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon bites over white rice with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image11.jpg' },
         ]
       },
       {
         day: 'Thu · Jan 14',
         options: [
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.jpg' },
-          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image20.jpg' },
-          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak over white rice with black beans and grilled onions.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image6.jpg' },
+          { name: 'Chicken nuggets and tater tots', desc: 'Golden chicken nuggets and tater tots with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image15.jpg' },
+          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak, black beans, and grilled onions over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image14.jpg' },
+          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image5.jpg' },
         ]
-      }
+      },
     ]
   },
   {
@@ -1455,35 +1455,35 @@ const WEEKS = [
       {
         day: 'Mon · Jan 18',
         options: [
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.jpg' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image18.jpg' },
-          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image19.jpg' },
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon bites over white rice with fresh veggies and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image13.jpg' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image25.jpg' },
+          { name: 'Beans, rice and cheese burrito', desc: 'A flour tortilla filled with black beans, rice, and cheese, with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image17.jpg' },
         ]
       },
       {
         day: 'Tue · Jan 19',
         options: [
-          { name: 'Rotini pasta with shredded chicken and sautéed vegetables', desc: 'Plain rotini with shredded chicken and a peas, carrots, and green beans medley.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image22.jpg' },
-          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', free: 'DF,SF,NF,EF', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
-          { name: 'Chicken sausage patties (GF)', desc: 'Chicken sausage patties with potato wedges and sautéed mixed vegetables.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image15.jpg' },
+          { name: 'Hamburger with tater tots', desc: 'Beef hamburger and tater tots with chopped salad and ranch.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/jan27/image21.jpg' },
+          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with chopped salad and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image22.jpg' },
+          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon bites over white rice with chopped salad and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image12.jpg' },
         ]
       },
       {
         day: 'Wed · Jan 20',
         options: [
-          { name: 'Teriyaki chicken and rice bowl', desc: 'Teriyaki chicken over white rice with chopped salad and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image8.jpg' },
-          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with chopped salad and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image4.jpg' },
-          { name: 'Ground taco beef over rice and beans', desc: 'Seasoned ground taco beef, white rice, and black beans with chopped salad and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image12.jpg' },
+          { name: 'Pasta with beef bolognese', desc: 'Rotini with beef Bolognese sauce, fresh fruit, and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image24.jpg' },
+          { name: 'BBQ chicken and rice bowl (GF)', desc: 'BBQ chicken and black beans over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image10.jpg' },
+          { name: 'Chicken sausage sticks (GF)', desc: 'Chicken sausage sticks with potato wedges, fresh fruit, and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image8.jpg' },
         ]
       },
       {
         day: 'Thu · Jan 21',
         options: [
-          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger and tater tots with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image17.jpg' },
-          { name: 'Chicken nuggets & tater tots', desc: 'Chicken nuggets and tater tots with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image14.jpg' },
-          { name: 'Pasta Bolognese', desc: 'Rotini with beef bolognese sauce, fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image9.jpg' },
+          { name: 'Chicken nuggets and tater tots', desc: 'Golden chicken nuggets and tater tots with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image15.jpg' },
+          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini with shredded chicken, fresh fruit, and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image19.jpg' },
+          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak, black beans, and grilled onions over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image14.jpg' },
         ]
-      }
+      },
     ]
   },
   {
@@ -1496,37 +1496,37 @@ const WEEKS = [
       {
         day: 'Mon · Jan 25',
         options: [
-          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image23.jpg' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image18.jpg' },
-          { name: 'Pesto pasta', desc: 'Rotini with pesto, fresh veggie sticks, and ranch on the side.', free: 'DF,SF,NF,EF,V', gf: '', img: 'images/hot-lunch/image19.jpg' },
+          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with chopped salad and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image27.jpg' },
+          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with chopped salad and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image6.jpg' },
+          { name: 'Beans, rice and cheese burrito', desc: 'A flour tortilla filled with black beans, rice, and cheese, with chopped salad and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image18.jpg' },
         ]
       },
       {
         day: 'Tue · Jan 26',
         options: [
-          { name: 'Pasta Bolognese', desc: 'Rotini with beef Bolognese sauce.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image3.jpg' },
-          { name: 'Chicken Caesar salad (GF option no croutons)', desc: 'Romaine and shredded chicken with house croutons and house Caesar dressing (GF option no croutons).', free: 'DF,SF,NF,EF', gf: 'GF option no croutons', img: 'images/hot-lunch/image1.jpg' },
-          { name: 'Ground taco beef over rice and beans (GF)', desc: 'Seasoned ground taco beef with white rice and black beans.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image2.jpg' },
+          { name: 'Pasta with meatballs', desc: 'Rotini and meatballs in marinara, with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image16.jpg' },
+          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image5.jpg' },
+          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image11.jpg' },
         ]
       },
       {
         day: 'Wed · Jan 27',
         options: [
-          { name: 'Steak and rice bowl (GF)', desc: 'Steak over white rice with black beans and grilled onions, served with fresh veggie sticks and ranch on the side.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/image7.jpg' },
-          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image21.jpg' },
-          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini and shredded chicken with fresh veggie sticks and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image10.jpg' },
+          { name: 'Hamburger with tater tots', desc: 'Beef hamburger and tater tots with chopped salad and ranch.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/jan27/image21.jpg' },
+          { name: 'Chicken sausage sticks (GF)', desc: 'Chicken sausage sticks with potato wedges, chopped salad, and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image4.jpg' },
+          { name: 'BBQ chicken and rice bowl (GF)', desc: 'BBQ chicken and black beans over white rice, with chopped salad and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image20.jpg' },
         ]
       },
       {
         day: 'Thu · Jan 28',
         options: [
-          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch on the side.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image16.jpg' },
-          { name: 'Hamburger with tater tots (GF option no bun)', desc: 'Beef hamburger on a bun with tater tots.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/image20.jpg' },
-          { name: 'Chicken nuggets & tater tots', desc: 'Golden chicken nuggets with tater tots.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/image24.jpg' },
+          { name: 'Pasta with beef bolognese', desc: 'Rotini with beef Bolognese sauce, fresh fruit, and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image24.jpg' },
+          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image9.jpg' },
+          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak, black beans, and grilled onions over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image14.jpg' },
         ]
-      }
+      },
     ]
-  }
+  },
 ];
 
 // ---------------------------------------------------------------
@@ -1890,7 +1890,7 @@ function renderChildWeek(child, wi) {
               return `
                 <div class="meal-option-row ${isSel ? 'selected' : ''}" role="radio" tabindex="0" aria-checked="${isSel}" onclick="toggleMealOption(${child.id},${wi},${di},${oi})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMealOption(${child.id},${wi},${di},${oi})}">
                   <div class="meal-radio"></div>
-                  <div class="meal-img-col"><button type="button" aria-label="View photo: ${escAttr(opt.name)}" onclick="event.stopPropagation();openPhoto('${opt.img}', this.querySelector('img').alt)" onkeydown="event.stopPropagation()"><img src="${opt.img.replace('images/hot-lunch/', 'images/hot-lunch/thumb/')}" alt="${escAttr(opt.name)}" loading="lazy" width="72" height="72" decoding="async"></button><span class="zoom-hint" aria-hidden="true">&#x2922;</span></div>
+                  <div class="meal-img-col"><button type="button" aria-label="View photo: ${escAttr(opt.name)}" onclick="event.stopPropagation();openPhoto('${opt.img}', this.querySelector('img').alt)" onkeydown="event.stopPropagation()"><img src="${opt.img.replace(/\/([^/]+)$/, '/thumb/$1')}" alt="${escAttr(opt.name)}" loading="lazy" width="72" height="72" decoding="async"></button><span class="zoom-hint" aria-hidden="true">&#x2922;</span></div>
                   <div class="meal-info-col">
                     <div class="meal-opt-tag">Hatch Option ${oi + 1}</div>
                     <div class="meal-name">
