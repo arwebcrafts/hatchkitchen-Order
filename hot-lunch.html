@@ -934,6 +934,7 @@ button, input, select, textarea { font-family: inherit; }
 .meal-option-row:focus-visible, .week-row:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: -2px; }
 #step-success { scroll-margin-top: 110px; }
 .success-email-note { text-align: center; color: var(--ink-soft); font-size: .88rem; margin: -6px 0 18px; }
+.test-mode-banner { background: #FEF3C7; color: #92400E; border-bottom: 2px solid #F59E0B; text-align: center; padding: 10px 16px; font-weight: 600; font-size: .9rem; }
 </style>
 </head>
 <body>
@@ -1004,6 +1005,7 @@ button, input, select, textarea { font-family: inherit; }
   </div>
 </div>
 
+<div class="test-mode-banner" id="test-mode-banner" style="display:none" role="status">TEST MODE: this whole order costs <strong>$1.00</strong>. It sends the real emails and shows in the dashboard marked TEST. No meals will be made.</div>
 <div class="form-issue" id="form-issue" role="alert" aria-live="assertive"></div>
 
 <!-- Main Page Area -->
@@ -1542,6 +1544,18 @@ let stripe, cardNumberEl, cardExpiryEl, cardCvcEl, cardMounted = false;
 const REQUIRED_ACCESS_CODE = 'Press27';
 const ACCESS_STORAGE_KEY   = 'hotlunch_access_granted';
 const ACCESS_CODE_KEY      = 'hotlunch_access_code'; // sent to the server, which re-checks it
+// $1 test orders (server enforces the price and the expiry date): full flow, marked TEST, no meals made.
+const TEST_ACCESS_CODE     = 'HATCHTEST';
+const TEST_ORDER_TOTAL     = 1.00;
+function isTestMode() {
+  return (sessionStorage.getItem(ACCESS_CODE_KEY) || '').trim().toLowerCase() === TEST_ACCESS_CODE.toLowerCase();
+}
+function applyTestModeUI() {
+  const on = isTestMode();
+  const banner = document.getElementById('test-mode-banner');
+  if (banner) banner.style.display = on ? '' : 'none';
+  document.body.classList.toggle('test-mode', on);
+}
 
 function dismissAccessOverlay() {
   if (document.referrer && document.referrer !== window.location.href) {
@@ -1569,12 +1583,15 @@ function handleAccessSubmit(e) {
   const errEl = document.getElementById('access-error');
   if (!input) return false;
   const entered = input.value.trim().toLowerCase();
-  if (entered === REQUIRED_ACCESS_CODE.toLowerCase()) {
+  if (entered === REQUIRED_ACCESS_CODE.toLowerCase() || entered === TEST_ACCESS_CODE.toLowerCase()) {
     sessionStorage.setItem(ACCESS_STORAGE_KEY, 'true');
     sessionStorage.setItem(ACCESS_CODE_KEY, input.value.trim());
     const overlay = document.getElementById('access-overlay');
     if (overlay) overlay.hidden = true;
     if (errEl) { errEl.textContent = ''; errEl.classList.remove('show'); }
+    applyTestModeUI();
+    buildWeekGrid();
+    renderSummary();
   } else {
     if (errEl) {
       errEl.textContent = 'Incorrect access code — please try again.';
@@ -1595,6 +1612,7 @@ function isOrderingWindowOpen() {
 // ---------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
   checkAccessGate();
+  applyTestModeUI();
   document.getElementById('footer-year').textContent = new Date().getFullYear();
   const cutoffLbl = document.getElementById('cutoff-rule-label');
   if (cutoffLbl) {
@@ -1792,7 +1810,7 @@ function buildWeekGrid() {
   const now  = new Date();
 
   grid.innerHTML = WEEKS.map((w, i) => {
-    const locked = now > w.cutoffDate;
+    const locked = now > w.cutoffDate && !isTestMode();
     const msLeft = w.cutoffDate - now;
     const daysLeft = Math.floor(msLeft / 86400000);
     const hoursLeft = Math.floor((msLeft % 86400000) / 3600000);
@@ -2005,6 +2023,10 @@ function computeTotals() {
     });
   });
 
+  if (isTestMode() && totalMeals) {
+    // Test order: the whole order costs a flat $1.00 (the server charges exactly this)
+    return { subtotal: TEST_ORDER_TOTAL, discount: 0, netSubtotal: TEST_ORDER_TOTAL, tax: 0, total: TEST_ORDER_TOTAL, totalMeals, lines, isTest: true };
+  }
   const netSubtotal = Math.round((subtotal - discount) * 100) / 100;
   const tax = Math.round(netSubtotal * SALES_TAX_RATE * 100) / 100;
   const total = Math.round((netSubtotal + tax) * 100) / 100;
@@ -2037,7 +2059,7 @@ function renderSummary() {
     if (hrEl) hrEl.style.display = '';
     if (totalWrap) totalWrap.style.display = '';
 
-    contentEl.innerHTML = lines.map(l => `
+    contentEl.innerHTML = (isTestMode() ? `<div class="summary-line" style="color:#B45309;font-weight:700;"><span class="s-label">TEST ORDER: flat $1.00 total</span><span class="s-val">$1.00</span></div>` : '') + lines.map(l => `
       <div class="summary-line">
         <span class="s-label">${escAttr(l.label)}<br><span style="font-size:.72rem;opacity:.6;">${escAttr(l.weekLabel)} · ${l.meals} meal${l.meals > 1 ? 's' : ''}</span></span>
         <span class="s-val">$${l.amount.toFixed(2)}</span>

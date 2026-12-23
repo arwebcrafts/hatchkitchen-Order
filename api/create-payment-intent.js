@@ -53,6 +53,8 @@ module.exports = async function handler(req, res) {
         console.error('[hot-lunch] price mismatch: client', amount, 'server', check.cents);
         return res.status(400).json({ error: 'Your order total changed. Please refresh the page and try again.' });
       }
+      // Only the server decides whether this is a $1 test order
+      if (check.test) metadata.hl_test = '1'; else delete metadata.hl_test;
     }
 
     // Validate amount
@@ -75,7 +77,7 @@ module.exports = async function handler(req, res) {
     if (isThanksgiving) {
       description = `Hatch Kitchen — Thanksgiving Pre-Order (${metadata.order_id || metadata.customer_name || 'Holiday Feast'})`;
     } else if (isHotLunch) {
-      description = `Hatch Kitchen — School Hot Lunch (${metadata.customer_name || 'parent'})`;
+      description = `${metadata.hl_test === '1' ? '[TEST $1] ' : ''}Hatch Kitchen — School Hot Lunch (${metadata.customer_name || 'parent'})`;
     } else if (isVillage) {
       description = `Hatch Kitchen — Meals at the Village (${metadata.week || 'Weekly Dinner'})`;
     }
