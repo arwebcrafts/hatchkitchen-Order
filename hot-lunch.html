@@ -1719,7 +1719,7 @@ function addChild() {
   renderChildren();
 }
 
-function removeChild(id) {
+function removeStudent(id) {
   if (children.length <= 1) return;
   children = children.filter(c => c.id !== id);
   delete selections[id];
@@ -1764,7 +1764,7 @@ function renderChildren() {
               <div class="child-meta">${metaParts.length ? metaParts.join(' · ') : 'Enter details below'}</div>
             </div>
           </div>
-          ${children.length > 1 ? `<button type="button" class="btn-remove-child" onclick="removeChild(${c.id})">Remove</button>` : ''}
+          ${children.length > 1 ? `<button type="button" class="btn-remove-child" onclick="removeStudent(${c.id})">Remove</button>` : ''}
         </div>
         <div class="form-grid">
           <div class="field">
