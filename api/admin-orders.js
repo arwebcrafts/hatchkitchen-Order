@@ -267,15 +267,15 @@ function isHotLunchSource(src) {
 }
 
 // Rebuilds children + per-day meals from the payment metadata saved at checkout
-// (hl_child_N = "name|age|room|class", hl_meals_N = lines "childNo|weekMonday|Day|Meal").
+// (hl_child_N = "name|age|room|class|allergy", hl_meals_N = lines "childNo|weekMonday|Day|Meal").
 function formatHotLunchOrder(pi, cardLast4, cardBrand) {
   const m = pi.metadata || {};
   const kids = [];
   for (let i = 1; i <= 12; i++) {
     const raw = m['hl_child_' + i];
     if (!raw) break;
-    const [name, age, room, klass] = raw.split('|');
-    kids.push({ name: name || '', age: age || '', room: room || '', className: klass || '' });
+    const [name, age, room, klass, allergy] = raw.split('|');
+    kids.push({ name: name || '', age: age || '', room: room || '', className: klass || '', allergy: allergy || '' });
   }
   const meals = [];
   for (let i = 1; i <= 40; i++) {

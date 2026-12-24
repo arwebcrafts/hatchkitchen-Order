@@ -1240,8 +1240,8 @@ body.sidebar-collapsed .sidebar-collapse .dash-tab-icon { transform: rotate(180d
             <div style="font-family:var(--f-display); font-weight:700; font-size:.95rem; color:var(--cream);">🍎 PRESSMAN: kitchen prep &amp; classroom delivery</div>
             <div style="font-size:.78rem; color:rgba(245,241,227,.55);" id="hl-panel-sub">Paid orders only, cancelled orders excluded.</div>
           </div>
-          <button type="button" class="filter-btn filter-btn-export" onclick="exportHotLunchCSV()" style="padding:7px 16px; font-size:.78rem; font-weight:700;" title="One row per student per meal, sorted by day and room">
-            ↓ Export meal list (CSV)
+          <button type="button" class="filter-btn filter-btn-export" onclick="exportHotLunchCSV()" style="padding:7px 16px; font-size:.78rem; font-weight:700;" title="One row per student per meal: child, room/class, date, meal and description, allergy. Ready for label printing.">
+            🏷 Export labels (CSV)
           </button>
         </div>
         <div id="hl-kpis" class="hl-kpis"></div>
@@ -1352,6 +1352,7 @@ body.sidebar-collapsed .sidebar-collapse .dash-tab-icon { transform: rotate(180d
 <!-- ================================================================
      JAVASCRIPT
      ================================================================ -->
+<script src="js/hot-lunch-menu.js?v=20261224"></script>
 <script>
 'use strict';
 
@@ -1785,7 +1786,7 @@ function renderOrdersTable() {
     return `<tr data-order-id="${esc(o.id)}" onclick="openModal(getOrderById('${esc(o.id)}'))">
       <td><div class="order-date">${dateStr}<br>${timeStr}</div></td>
       <td>
-        <div class="order-name">${esc(displayName)} ${isHl && o.isTest ? '<span class="order-flag-test">TEST $1</span>' : ''}${isHl ? '<div class="order-name-sub">Students: ' + esc(o.residentName || '—') + '</div>' + (o.allergies ? '<span class="order-flag-allergy">⚠ ' + esc(o.allergies) + '</span>' : '') : ''} ${isTg ? '<span style="display:inline-block;padding:2px 6px;border-radius:4px;background:rgba(243,196,87,.15);color:var(--gold);font-size:.65rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:4px;">Thanksgiving</span>' : ''}</div>
+        <div class="order-name">${esc(displayName)} ${isHl && o.isTest ? '<span class="order-flag-test">TEST $1</span>' : ''}${isHl ? '<div class="order-name-sub">Students: ' + esc(o.residentName || '—') + '</div>' + ((() => { const f = [o.allergies, ...(o.children || []).filter(k => k.allergy).map(k => k.name.split(' ')[0] + ': ' + k.allergy)].filter(Boolean).join(' · '); return f ? '<span class="order-flag-allergy">⚠ ' + esc(f) + '</span>' : ''; })()) : ''} ${isTg ? '<span style="display:inline-block;padding:2px 6px;border-radius:4px;background:rgba(243,196,87,.15);color:var(--gold);font-size:.65rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-left:4px;">Thanksgiving</span>' : ''}</div>
       </td>
       <td class="hide-mobile">
         <div class="order-name">${esc(displayContactName)}</div>
@@ -2137,6 +2138,16 @@ function hlDate(mondayStr, day) {
 function hlDateLabel(mondayStr, day) {
   return hlDate(mondayStr, day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
+function hlRoomClass(k) {
+  return [k && k.room, k && k.className].filter(Boolean).join(' · ');
+}
+// "Name — description" from the shared menu (matched by week, day and meal name)
+function hlMealWithDesc(m) {
+  const w = (window.HOT_LUNCH_MENU || []).find(x => x.startDate === m.week);
+  const d = w && w.days.find(x => x.day.slice(0, 3) === String(m.day).slice(0, 3));
+  const opt = d && d.options.find(x => x.name === m.meal);
+  return opt && opt.desc ? `${m.meal} — ${opt.desc}` : m.meal;
+}
 function hlIsLive(o) {
   return o.orderType === 'hotlunch' && o.paymentStatus === 'succeeded' && o.dashboardStatus !== 'cancelled' && !o.isTest;
 }
@@ -2151,7 +2162,8 @@ function hotLunchModalBody(o, dateStr, timeStr) {
   const students = (o.children || []).map(k => `
     <div style="padding:8px 0;border-bottom:1px solid rgba(245,241,227,.08);">
       <strong>${esc(k.name)}</strong>
-      <div style="font-size:.82rem;color:rgba(245,241,227,.65);">Age ${esc(k.age)} · Room ${esc(k.room)} · ${esc(k.className)}</div>
+      <div style="font-size:.82rem;color:rgba(245,241,227,.65);">Age ${esc(k.age)} · ${esc(hlRoomClass(k))}</div>
+      ${k.allergy ? `<div style="font-size:.82rem;color:#F59E0B;font-weight:700;">⚠ Allergies: ${esc(k.allergy)}</div>` : ''}
     </div>`).join('') || '<div style="color:rgba(245,241,227,.4)">No student details saved.</div>';
 
   // meals grouped by student, then week, then day
@@ -2216,10 +2228,11 @@ function hlLiveMeals() {
   orders.filter(hlIsLive).forEach(o => {
     const kids = {};
     (o.children || []).forEach(k => { kids[k.name] = k; });
-    const flags = [o.allergies, o.specialRequests].filter(Boolean).join(' / ');
+    const orderFlags = [o.allergies, o.specialRequests].filter(Boolean).join(' / ');
     (o.meals || []).forEach(m => {
       const k = kids[m.child] || {};
-      out.push({ ...m, key: m.week + '|' + m.day, date: hlDate(m.week, m.day), room: k.room || 'No room', className: k.className || '', age: k.age || '', flags, order: o });
+      const flags = [k.allergy, orderFlags].filter(Boolean).join(' / ');
+      out.push({ ...m, key: m.week + '|' + m.day, date: hlDate(m.week, m.day), room: k.room || 'No room / class', className: k.room ? (k.className || '') : '', age: k.age || '', flags, order: o });
     });
   });
   return out;
@@ -2269,10 +2282,11 @@ function renderHotLunchPrep() {
       <summary>${esc(hlDateLabel(week, day))} <span class="hl-count">${list.length} meal${list.length !== 1 ? 's' : ''}</span>
         ${isNext ? '<span class="hl-tag">Next up</span>' : ''}${isPast ? '<span class="hl-tag" style="background:rgba(245,241,227,.08);color:rgba(245,241,227,.5)">Served</span>' : ''}
         ${alerts ? `<span class="hl-alert" style="font-size:.75rem;">⚠ ${alerts} with allergy notes</span>` : ''}
-        <button type="button" class="filter-btn hl-print" onclick="event.preventDefault();event.stopPropagation();printHotLunchDay('${k}')">🖨 Print day sheet</button></summary>
+        <button type="button" class="filter-btn hl-print" onclick="event.preventDefault();event.stopPropagation();printHotLunchDay('${k}')">🖨 Print day sheet</button>
+        <button type="button" class="filter-btn hl-print" onclick="event.preventDefault();event.stopPropagation();exportHotLunchLabels('${k}')">🏷 Labels CSV</button></summary>
       <div class="hl-day-body">
         <div><div class="hl-sub">Make</div>${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([n, q]) => `<div class="hl-line"><span class="q">${q}×</span><span>${esc(n)}</span></div>`).join('')}</div>
-        <div><div class="hl-sub">Deliver by room</div>${Object.keys(rooms).sort().map(r => `<div class="hl-room"><div class="hl-room-name">${esc(r)} · ${rooms[r].length}</div>${rooms[r].sort((a, b) => a.child.localeCompare(b.child)).map(m => `<div class="hl-kid">${esc(m.child)}${m.className ? ' (' + esc(m.className) + ')' : ''}: ${esc(m.meal)}${m.flags ? ` <span class="hl-alert">⚠ ${esc(m.flags)}</span>` : ''}</div>`).join('')}</div>`).join('')}</div>
+        <div><div class="hl-sub">Deliver by room / class</div>${Object.keys(rooms).sort().map(r => `<div class="hl-room"><div class="hl-room-name">${esc(r)} · ${rooms[r].length}</div>${rooms[r].sort((a, b) => a.child.localeCompare(b.child)).map(m => `<div class="hl-kid">${esc(m.child)}${m.className ? ' (' + esc(m.className) + ')' : ''}: ${esc(m.meal)}${m.flags ? ` <span class="hl-alert">⚠ ${esc(m.flags)}</span>` : ''}</div>`).join('')}</div>`).join('')}</div>
       </div></details>`;
   }).join('');
 }
@@ -2298,35 +2312,57 @@ function printHotLunchDay(key) {
     <button onclick="window.print()" style="float:right;padding:8px 14px;">Print</button>
     <h1>PRESSMAN school hot lunch — ${esc(title)}</h1><div class="sub">${list.length} meals · ${Object.keys(rooms).length} rooms · paid orders only</div>
     <h2>Kitchen: make</h2><table>${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([n, q]) => `<tr><td class="q">${q}×</td><td>${esc(n)}</td></tr>`).join('')}</table>
-    <h2>Delivery by room</h2>${Object.keys(rooms).sort().map(r => `<div class="room"><h3 style="font-size:14px;margin:14px 0 4px;">${esc(r)} — ${rooms[r].length} meal${rooms[r].length !== 1 ? 's' : ''}</h3>
-      <table><tr><th class="box">✓</th><th>Student</th><th>Class</th><th>Meal</th><th>Allergies / notes</th></tr>${rooms[r].sort((a, b) => a.child.localeCompare(b.child)).map(m => `<tr><td class="box">☐</td><td>${esc(m.child)}</td><td>${esc(m.className)}</td><td>${esc(m.meal)}</td><td class="alert">${esc(m.flags)}</td></tr>`).join('')}</table></div>`).join('')}
+    <h2>Delivery by room / class</h2>${Object.keys(rooms).sort().map(r => `<div class="room"><h3 style="font-size:14px;margin:14px 0 4px;">${esc(r)} — ${rooms[r].length} meal${rooms[r].length !== 1 ? 's' : ''}</h3>
+      <table><tr><th class="box">✓</th><th>Student</th><th>Meal</th><th>Allergies / notes</th></tr>${rooms[r].sort((a, b) => a.child.localeCompare(b.child)).map(m => `<tr><td class="box">☐</td><td>${esc(m.child)}${m.className ? ' (' + esc(m.className) + ')' : ''}</td><td>${esc(m.meal)}</td><td class="alert">${esc(m.flags)}</td></tr>`).join('')}</table></div>`).join('')}
     </body></html>`);
   w.document.close();
 }
 
-function exportHotLunchCSV() {
-  const rows = [];
-  orders.filter(hlIsLive).forEach(o => {
-    const kids = {};
-    (o.children || []).forEach(k => { kids[k.name] = k; });
-    (o.meals || []).forEach(m => {
-      const k = kids[m.child] || {};
-      rows.push({ date: hlDate(m.week, m.day), cells: [
-        hlDate(m.week, m.day).toISOString().slice(0, 10), m.day, k.room || '', k.className || '', m.child, k.age || '', m.meal,
-        o.customerName, o.customerEmail, o.customerPhone, [o.allergies, o.specialRequests].filter(Boolean).join(' / '),
-        o.id, o.paymentStatus === 'succeeded' ? 'Paid' : 'NOT PAID', o.dashboardStatus || 'new', o.flagged ? 'Flagged' : ''
-      ] });
+// Label file: one row per student per meal, ready for a label mail-merge (e.g. Avery in Word or Google Docs).
+// dayKey ('2027-01-04|Mon') limits it to one delivery day; no key = every day.
+function exportHotLunchCSV() { exportHotLunchLabels(); }
+function exportHotLunchLabels(dayKey) {
+  const collect = (pick) => {
+    const rows = [];
+    orders.filter(pick).forEach(o => {
+      const kids = {};
+      (o.children || []).forEach(k => { kids[k.name] = k; });
+      // The student's own allergy first. Order-wide flags/notes are added when they can't belong to another child.
+      const single = (o.children || []).length <= 1;
+      const orderWide = [o.allergies, o.specialRequests ? 'Note: ' + o.specialRequests : ''].filter(Boolean).join(' · ');
+      (o.meals || []).forEach(m => {
+        const kid = kids[m.child] || {};
+        const allergy = [kid.allergy, (single || !(o.children || []).some(k => k.allergy)) ? orderWide : ''].filter(Boolean).join(' · ');
+        if (dayKey && (m.week + '|' + m.day) !== dayKey) return;
+        const date = hlDate(m.week, m.day);
+        rows.push({ date, cells: [
+          (o.isTest ? 'TEST · ' : '') + m.child,
+          hlRoomClass(kids[m.child]),
+          date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }),
+          hlMealWithDesc(m),
+          allergy,
+        ] });
+      });
     });
-  });
-  if (!rows.length) { showToast('No paid PRESSMAN meals to export yet', 'error'); return; }
-  rows.sort((a, b) => a.date - b.date || String(a.cells[2]).localeCompare(String(b.cells[2])) || String(a.cells[4]).localeCompare(String(b.cells[4])));
-  const header = ['Date', 'Day', 'Room', 'Class', 'Student', 'Age', 'Meal', 'Parent', 'Parent email', 'Parent phone', 'Allergies / notes', 'Order ID', 'Payment', 'Order status', 'Flag'];
+    return rows;
+  };
+  let rows = collect(hlIsLive);
+  let testOnly = false;
+  if (!rows.length) {
+    // No real paid orders yet: export test orders so the label layout can be checked
+    rows = collect(o => o.orderType === 'hotlunch' && o.isTest && o.paymentStatus === 'succeeded' && o.dashboardStatus !== 'cancelled');
+    testOnly = rows.length > 0;
+  }
+  if (!rows.length) { showToast(dayKey ? 'No paid meals for this day yet' : 'No paid PRESSMAN meals to export yet', 'error'); return; }
+  rows.sort((a, b) => a.date - b.date || a.cells[1].localeCompare(b.cells[1]) || a.cells[0].localeCompare(b.cells[0]));
+  const header = ['Child Name', 'Room / Class', 'Hot Lunch Date', 'Hot Lunch Item & Description', 'Allergy'];
   const csv = [header, ...rows.map(r => r.cells)].map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = `hatch-hot-lunch-meals-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `pressman-labels-${dayKey ? dayKey.replace('|', '-') : 'all-days'}${testOnly ? '-TEST' : ''}.csv`;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  showToast(`Exported ${rows.length} meals (paid orders, cancelled excluded)`, 'success');
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  showToast(testOnly ? `Exported ${rows.length} TEST label${rows.length !== 1 ? 's' : ''} (no real orders yet)` : `Exported ${rows.length} label${rows.length !== 1 ? 's' : ''}`, 'success');
 }
 
 function closeModal() {
