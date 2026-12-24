@@ -3,7 +3,7 @@
 // ordering window, weekly cutoffs and price can't be bypassed from the browser.
 // Keep in sync with hot-lunch.html (week dates, MEAL_PRICE, discount, tax).
 
-const ACCESS_CODE = 'press27';           // case-insensitive
+const ACCESS_CODE = 'pressman27';        // case-insensitive
 // $1 test orders: same flow (payment, emails, dashboard) at a flat $1.00, marked TEST everywhere.
 // The test code stops working after TEST_UNTIL.
 const TEST_CODE = 'hatchtest';

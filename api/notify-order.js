@@ -17,6 +17,7 @@
 const nodemailer = require('nodemailer');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
+const HOT_LUNCH_POLICY = 'No refunds are given for cancellations made within 48 hours of the hot lunch delivery. To cancel earlier, email info@thehatchkitchen.com with the student\'s name and the date.';
 const TEST_BANNER_HTML = '<p style="margin:0 0 16px;padding:10px 14px;background:#FEF3C7;border:1px solid #F59E0B;border-radius:8px;font-size:14px;font-weight:700;color:#92400E;">TEST ORDER ($1.00). No meals will be prepared or delivered.</p>';
 
 function isHotLunchOrder(order) {
@@ -332,6 +333,8 @@ function buildCustomerText({ order, paidFormatted, currency, paymentIntentId, fi
       : isHotLunch
         ? `Your child's hot lunches will be served at school on the days you selected.`
         : `Your camp lunches will be delivered on the days you selected.`,
+    isHotLunch ? `` : null,
+    isHotLunch ? `Cancellation policy: ${HOT_LUNCH_POLICY}` : null,
     ``,
     order.camp ? `Program: ${order.camp}` : null,
     order.week ? `Week: ${order.week}` : null,
@@ -441,6 +444,9 @@ function buildCustomerHtml({ order, paidFormatted, currency, paymentIntentId, fi
     : isHotLunch
       ? 'Your child\'s hot lunches will be served at school on the days you selected.'
       : 'Your camp lunches will be delivered on the days you selected.';
+  const policyHtml = isHotLunch
+    ? `<p style="margin:16px 0 0;padding:10px 14px;background:#FEF3C7;border-radius:8px;font-size:13px;line-height:1.5;color:#78350F;"><strong>Cancellation policy:</strong> ${esc(HOT_LUNCH_POLICY)}</p>`
+    : '';
 
   const extraRows = [
     order.subtotal != null ? `<tr><td style="padding:8px 12px;color:#555;">Subtotal</td><td style="padding:8px 12px;text-align:right;font-family:monospace;">$${Number(order.subtotal).toFixed(2)}</td></tr>` : '',
@@ -483,6 +489,7 @@ function buildCustomerHtml({ order, paidFormatted, currency, paymentIntentId, fi
           <td style="padding:12px;text-align:right;font-weight:800;">${esc(paidFormatted)}</td>
         </tr>
       </table>
+      ${policyHtml}
 
       <p style="margin:18px 0 0;font-size:12px;color:#888;">
         Order ID: ${esc(paymentIntentId)} · ${esc(currency)}

@@ -21,6 +21,7 @@
 
 <!-- Stripe.js -->
 <script src="https://js.stripe.com/v3/"></script>
+<script src="js/hot-lunch-menu.js?v=20261224"></script>
 
 <style>
 /* ================================================================
@@ -935,6 +936,16 @@ button, input, select, textarea { font-family: inherit; }
 #step-success { scroll-margin-top: 110px; }
 .success-email-note { text-align: center; color: var(--ink-soft); font-size: .88rem; margin: -6px 0 18px; }
 .test-mode-banner { background: #FEF3C7; color: #92400E; border-bottom: 2px solid #F59E0B; text-align: center; padding: 10px 16px; font-weight: 600; font-size: .9rem; }
+.fine-print { font-size: .84rem; line-height: 1.6; color: var(--ink-soft); }
+.fine-print-key { background: #FEF3C7; border: 1px solid #F59E0B; color: #78350F; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; font-size: .9rem; }
+.fine-print details { border: 1px solid rgba(0,0,0,.1); border-radius: 10px; padding: 10px 14px; background: rgba(255,255,255,.5); }
+.fine-print summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.fine-print-body { max-height: 260px; overflow-y: auto; margin-top: 8px; padding-right: 6px; }
+.fine-print-body h5 { margin: 12px 0 4px; font-size: .86rem; color: var(--ink); }
+.fine-print-body p { margin: 0 0 6px; }
+.fine-print-body a { color: var(--ink); font-weight: 700; }
+.fine-print-agree { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; cursor: pointer; color: var(--ink); font-weight: 600; }
+.fine-print-agree input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: #121110; }
 </style>
 </head>
 <body>
@@ -1188,6 +1199,33 @@ button, input, select, textarea { font-family: inherit; }
         </div>
       </div>
 
+      <div class="panel fine-print" id="fine-print">
+        <div class="fine-print-key"><strong>Cancellation policy:</strong> No refunds are given for cancellations made within 48 hours of the hot lunch delivery.</div>
+        <details>
+          <summary>Hot lunch ordering terms (please read)</summary>
+          <div class="fine-print-body">
+            <h5>Cancellations &amp; refunds</h5>
+            <p>No refunds are given for cancellations made within 48 hours of the scheduled hot lunch delivery. To cancel a meal earlier than that, email <a href="mailto:info@thehatchkitchen.com">info@thehatchkitchen.com</a> with the student's name and the date. Approved refunds may be issued as a credit toward future Hatch Kitchen meals. Missing, incorrect or otherwise problematic meals should be reported within 24 hours so we can make it right.</p>
+            <h5>Ordering cutoffs</h5>
+            <p>Orders and changes must be placed before each week's cutoff shown on the order form. After the cutoff, meals enter preparation and changes may not be possible.</p>
+            <h5>Delivery to school</h5>
+            <p>Hatch Kitchen prepares, packages and labels each meal and delivers it to the school. Once meals are handed off to the school or its staff, storage, holding and distribution to students are outside Hatch Kitchen's control, and Hatch Kitchen is not responsible for delays, loss or handling after that handoff. Delivery times are estimates.</p>
+            <h5>Allergies &amp; dietary needs</h5>
+            <p>Please list any food allergies or dietary needs when ordering. Dietary codes (GF, DF, SF, NF, EF) describe a meal's ingredients. While we take reasonable precautions, Hatch Kitchen is not an allergen-free facility and cannot guarantee that any item is completely free from cross-contact with allergens. Parents and guardians are responsible for deciding whether a meal is right for their child's dietary or medical needs.</p>
+            <h5>Food safety</h5>
+            <p>Meals should be eaten promptly after delivery. Hatch Kitchen is not responsible for food that is improperly stored, held or reheated after leaving our possession.</p>
+            <h5>Availability &amp; substitutions</h5>
+            <p>Menu items are subject to availability. If an item becomes unavailable after an order is placed, we may substitute a comparable meal or offer a meal credit.</p>
+            <h5>Program</h5>
+            <p>This menu and pricing are for enrolled students of the school taking part in the January 2027 hot lunch pilot. Prices include 9.75% sales tax at checkout; the 10% full-week discount applies when a student orders all four days of a week.</p>
+          </div>
+        </details>
+        <label class="fine-print-agree" for="agree-terms">
+          <input type="checkbox" id="agree-terms" onchange="clearFormIssue()">
+          <span>I have read and agree to the hot lunch ordering terms, including the 48-hour cancellation policy.</span>
+        </label>
+      </div>
+
       <div class="btn-nav">
         <button type="button" class="btn btn-outline" onclick="goToStep(3)">← Back to Parent Info</button>
         <button type="button" class="btn btn-primary" id="pay-btn" onclick="submitPayment()">
@@ -1333,203 +1371,40 @@ function getWeeklyCutoffLabel(weekStartStr, isWeek1) {
 // Dietary key from the client's menu sheet (a code means the meal is free of / suits that item)
 const DIET_KEY = { GF: 'Gluten-free', DF: 'Dairy-free', SF: 'Soy-free', NF: 'Nut-free', EF: 'Egg-free', V: 'Vegetarian' };
 
-const ROOM_OPTIONS = [
-  'Anavim 103',
-  'Tutim 101',
-  'Tzabim 106',
-  'Devorim 105',
-  'Tziporim 104',
-  'Mad’anim 107',
-  'Nitzanim 109',
-  'Kochvim 108',
-  'Prachim 110',
-  'N/A'
-];
-
-const CLASS_OPTIONS = [
-  'Kindergarten Frogs, Ducks',
-  '1st Grade 1A, 1B',
-  '2nd Grade 2A, 2B',
-  '3rd Grade 3A, 3B',
-  '4th Grade 4A, 4B',
+// One "Room / Class" list: room numbers first (highest first), then classes (highest grade first)
+const ROOM_CLASS_OPTIONS = [
+  '110 Prachim',
+  '109 Nitzanim',
+  '108 Kochvim',
+  '107 Mad’anim',
+  '106 Tzabim',
+  '105 Devorim',
+  '104 Tziporim',
+  '103 Anavim',
+  '101 Tutim',
+  '8th Grade',
+  '7th Grade',
+  '6th Grade',
   '5th Grade 5A, 5B',
-  '6th',
-  '7th',
-  '8th',
-  'N/A'
+  '4th Grade 4A, 4B',
+  '3rd Grade 3A, 3B',
+  '2nd Grade 2A, 2B',
+  '1st Grade 1A, 1B',
+  'Kindergarten Frogs, Ducks'
 ];
+const ROOM_CLASS_ROOMS = ROOM_CLASS_OPTIONS.filter(o => /^\d{3} /.test(o));
+const ROOM_CLASS_GRADES = ROOM_CLASS_OPTIONS.filter(o => !/^\d{3} /.test(o));
 
 // ---------------------------------------------------------------
 // MENU DATA — from JANUARY_HOT_LUNCH_PILOT_SCHEUDLE_UPDATED.xlsx (client update 12/22)
 // Tab "MEAL SCHEDULE (UPDATED 1222)": four-week rotation, Mon–Thu, 3 options a day
 // Tab "Pilot Menu with Photos": descriptions, dietary codes, photos (images/hot-lunch/jan27/)
 // ---------------------------------------------------------------
-const WEEKS = [
-  {
-    label: 'Week 1',
-    dates: 'Jan 4 – Jan 7, 2027',
-    startDate: '2027-01-04',
-    cutoff: getWeeklyCutoffLabel('2027-01-04', true),
-    cutoffDate: getWeeklyCutoffDate('2027-01-04', true),
-    days: [
-      {
-        day: 'Mon · Jan 4',
-        options: [
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh veggies and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image13.jpg' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image25.jpg' },
-          { name: 'Beans, rice and cheese burrito', desc: 'A flour tortilla filled with black beans, rice, and cheese, with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image17.jpg' },
-        ]
-      },
-      {
-        day: 'Tue · Jan 5',
-        options: [
-          { name: 'Pasta with beef bolognese', desc: 'Rotini with beef Bolognese sauce, with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image2.jpg' },
-          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image5.jpg' },
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon bites over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image26.jpg' },
-        ]
-      },
-      {
-        day: 'Wed · Jan 6',
-        options: [
-          { name: 'Chicken nuggets and tater tots', desc: 'Golden chicken nuggets and tater tots with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image7.jpg' },
-          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak, black beans, and grilled onions over white rice, with fresh veggies and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image23.jpg' },
-          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image3.jpg' },
-        ]
-      },
-      {
-        day: 'Thu · Jan 7',
-        options: [
-          { name: 'Hamburger with tater tots', desc: 'Beef hamburger and tater tots with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/jan27/image1.jpg' },
-          { name: 'Pasta with meatballs', desc: 'Rotini and meatballs in marinara, with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image16.jpg' },
-          { name: 'Chicken sausage sticks (GF)', desc: 'Chicken sausage sticks with potato wedges, fresh fruit, and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image8.jpg' },
-        ]
-      },
-    ]
-  },
-  {
-    label: 'Week 2',
-    dates: 'Jan 11 – Jan 14, 2027',
-    startDate: '2027-01-11',
-    cutoff: getWeeklyCutoffLabel('2027-01-11', false),
-    cutoffDate: getWeeklyCutoffDate('2027-01-11', false),
-    days: [
-      {
-        day: 'Mon · Jan 11',
-        options: [
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon bites over white rice with fresh veggies and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image13.jpg' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image25.jpg' },
-          { name: 'Beans, rice and cheese burrito', desc: 'A flour tortilla filled with black beans, rice, and cheese, with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image17.jpg' },
-        ]
-      },
-      {
-        day: 'Tue · Jan 12',
-        options: [
-          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini with shredded chicken, fresh fruit, and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image19.jpg' },
-          { name: 'BBQ chicken and rice bowl (GF)', desc: 'BBQ chicken and black beans over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image10.jpg' },
-          { name: 'Hamburger with tater tots', desc: 'Beef hamburger and tater tots with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/jan27/image1.jpg' },
-        ]
-      },
-      {
-        day: 'Wed · Jan 13',
-        options: [
-          { name: 'Pasta with meatballs', desc: 'Rotini and meatballs in marinara, with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image16.jpg' },
-          { name: 'Chicken sausage sticks (GF)', desc: 'Chicken sausage sticks with potato wedges, fresh fruit, and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image8.jpg' },
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon bites over white rice with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image11.jpg' },
-        ]
-      },
-      {
-        day: 'Thu · Jan 14',
-        options: [
-          { name: 'Chicken nuggets and tater tots', desc: 'Golden chicken nuggets and tater tots with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image15.jpg' },
-          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak, black beans, and grilled onions over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image14.jpg' },
-          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image5.jpg' },
-        ]
-      },
-    ]
-  },
-  {
-    label: 'Week 3',
-    dates: 'Jan 18 – Jan 21, 2027',
-    startDate: '2027-01-18',
-    cutoff: getWeeklyCutoffLabel('2027-01-18', false),
-    cutoffDate: getWeeklyCutoffDate('2027-01-18', false),
-    days: [
-      {
-        day: 'Mon · Jan 18',
-        options: [
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon bites over white rice with fresh veggies and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image13.jpg' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image25.jpg' },
-          { name: 'Beans, rice and cheese burrito', desc: 'A flour tortilla filled with black beans, rice, and cheese, with fresh veggies and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image17.jpg' },
-        ]
-      },
-      {
-        day: 'Tue · Jan 19',
-        options: [
-          { name: 'Hamburger with tater tots', desc: 'Beef hamburger and tater tots with chopped salad and ranch.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/jan27/image21.jpg' },
-          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with chopped salad and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image22.jpg' },
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon bites over white rice with chopped salad and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image12.jpg' },
-        ]
-      },
-      {
-        day: 'Wed · Jan 20',
-        options: [
-          { name: 'Pasta with beef bolognese', desc: 'Rotini with beef Bolognese sauce, fresh fruit, and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image24.jpg' },
-          { name: 'BBQ chicken and rice bowl (GF)', desc: 'BBQ chicken and black beans over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image10.jpg' },
-          { name: 'Chicken sausage sticks (GF)', desc: 'Chicken sausage sticks with potato wedges, fresh fruit, and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image8.jpg' },
-        ]
-      },
-      {
-        day: 'Thu · Jan 21',
-        options: [
-          { name: 'Chicken nuggets and tater tots', desc: 'Golden chicken nuggets and tater tots with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image15.jpg' },
-          { name: 'Rotini pasta with shredded chicken', desc: 'Rotini with shredded chicken, fresh fruit, and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image19.jpg' },
-          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak, black beans, and grilled onions over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image14.jpg' },
-        ]
-      },
-    ]
-  },
-  {
-    label: 'Week 4 (Trial Ends Jan 28)',
-    dates: 'Jan 25 – Jan 28, 2027',
-    startDate: '2027-01-25',
-    cutoff: getWeeklyCutoffLabel('2027-01-25', false),
-    cutoffDate: getWeeklyCutoffDate('2027-01-25', false),
-    days: [
-      {
-        day: 'Mon · Jan 25',
-        options: [
-          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with chopped salad and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image27.jpg' },
-          { name: 'Cheesy quesadilla', desc: 'Cheese quesadilla with chopped salad and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image6.jpg' },
-          { name: 'Beans, rice and cheese burrito', desc: 'A flour tortilla filled with black beans, rice, and cheese, with chopped salad and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image18.jpg' },
-        ]
-      },
-      {
-        day: 'Tue · Jan 26',
-        options: [
-          { name: 'Pasta with meatballs', desc: 'Rotini and meatballs in marinara, with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image16.jpg' },
-          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image5.jpg' },
-          { name: 'Seared salmon and rice bowl (GF)', desc: 'Seared salmon over white rice with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image11.jpg' },
-        ]
-      },
-      {
-        day: 'Wed · Jan 27',
-        options: [
-          { name: 'Hamburger with tater tots', desc: 'Beef hamburger and tater tots with chopped salad and ranch.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/jan27/image21.jpg' },
-          { name: 'Chicken sausage sticks (GF)', desc: 'Chicken sausage sticks with potato wedges, chopped salad, and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image4.jpg' },
-          { name: 'BBQ chicken and rice bowl (GF)', desc: 'BBQ chicken and black beans over white rice, with chopped salad and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image20.jpg' },
-        ]
-      },
-      {
-        day: 'Thu · Jan 28',
-        options: [
-          { name: 'Pasta with beef bolognese', desc: 'Rotini with beef Bolognese sauce, fresh fruit, and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image24.jpg' },
-          { name: 'Chicken fajita burrito', desc: 'Chicken fajita burrito with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image9.jpg' },
-          { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak, black beans, and grilled onions over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image14.jpg' },
-        ]
-      },
-    ]
-  },
-];
+const WEEKS = (window.HOT_LUNCH_MENU || []).map((w, i) => ({
+  ...w,
+  cutoff: getWeeklyCutoffLabel(w.startDate, i === 0),
+  cutoffDate: getWeeklyCutoffDate(w.startDate, i === 0),
+}));
 
 // ---------------------------------------------------------------
 // STATE & ACCESS GATE
@@ -1541,7 +1416,7 @@ let currentStep = 1;
 let nextChildId = 1;
 let stripe, cardNumberEl, cardExpiryEl, cardCvcEl, cardMounted = false;
 
-const REQUIRED_ACCESS_CODE = 'Press27';
+const REQUIRED_ACCESS_CODE = 'pressman27';
 const ACCESS_STORAGE_KEY   = 'hotlunch_access_granted';
 const ACCESS_CODE_KEY      = 'hotlunch_access_code'; // sent to the server, which re-checks it
 // $1 test orders (server enforces the price and the expiry date): full flow, marked TEST, no meals made.
@@ -1714,7 +1589,7 @@ function jumpToStep(target) {
 // ---------------------------------------------------------------
 function addChild() {
   const id = nextChildId++;
-  children.push({ id, firstName: '', lastName: '', age: '', room: '', className: '' });
+  children.push({ id, firstName: '', lastName: '', age: '', room: '', className: '', allergy: '' });
   selections[id] = {};
   renderChildren();
 }
@@ -1780,18 +1655,16 @@ function renderChildren() {
             <input type="number" id="child-age-${c.id}" min="3" max="18" value="${escAttr(c.age)}" placeholder="e.g. 8" oninput="updateChildField(${c.id},'age',this.value)">
           </div>
           <div class="field">
-            <label for="child-room-${c.id}">Room Number <span class="req">*</span></label>
+            <label for="child-room-${c.id}">Room / Class <span class="req">*</span></label>
             <select id="child-room-${c.id}" onchange="updateChildField(${c.id},'room',this.value)">
-              <option value="">Select room…</option>
-              ${ROOM_OPTIONS.map(r => `<option value="${escAttr(r)}" ${c.room === r ? 'selected' : ''}>${r}</option>`).join('')}
+              <option value="">Select room or class…</option>
+              <optgroup label="Rooms">${ROOM_CLASS_ROOMS.map(r => `<option value="${escAttr(r)}" ${c.room === r ? 'selected' : ''}>${r}</option>`).join('')}</optgroup>
+              <optgroup label="Classes">${ROOM_CLASS_GRADES.map(r => `<option value="${escAttr(r)}" ${c.room === r ? 'selected' : ''}>${r}</option>`).join('')}</optgroup>
             </select>
           </div>
           <div class="field full">
-            <label for="child-class-${c.id}">Class <span class="req">*</span></label>
-            <select id="child-class-${c.id}" onchange="updateChildField(${c.id},'className',this.value)">
-              <option value="">Select class…</option>
-              ${CLASS_OPTIONS.map(cl => `<option value="${escAttr(cl)}" ${c.className === cl ? 'selected' : ''}>${cl}</option>`).join('')}
-            </select>
+            <label for="child-allergy-${c.id}">Allergies or dietary needs <span style="font-weight:500;color:var(--ink-soft);">(optional, printed on this student's lunch label)</span></label>
+            <input type="text" id="child-allergy-${c.id}" maxlength="120" value="${escAttr(c.allergy || '')}" placeholder="e.g. nut allergy, GF option (no bun)" oninput="updateChildField(${c.id},'allergy',this.value)">
           </div>
         </div>
       </div>`;
@@ -1866,7 +1739,7 @@ function renderMealBuilder() {
         <div style="padding:18px 22px 14px;background:var(--paper);border-bottom:1px solid var(--line-soft);">
           <div class="panel-title" style="margin-bottom:0;">
             <span class="num">${ci + 1}</span>
-            ${escAttr(childName)} <span class="hint" style="font-weight:500;">(${escAttr(child.room)} · ${escAttr(child.className)})</span>
+            ${escAttr(childName)} <span class="hint" style="font-weight:500;">(${escAttr(child.room)})</span>
           </div>
         </div>
         ${selWeeks.map(wi => renderChildWeek(child, wi)).join('')}
@@ -2113,8 +1986,7 @@ function validateStep1() {
     if (!c.firstName.trim()) { notifyFormIssue(`Enter first name for Student ${i + 1}.`, `#child-first-${c.id}`); return false; }
     if (!c.lastName.trim()) { notifyFormIssue(`Enter last name for Student ${i + 1}.`, `#child-last-${c.id}`); return false; }
     if (!c.age || Number(c.age) < 3 || Number(c.age) > 18) { notifyFormIssue(`Enter valid age for Student ${i + 1}.`, `#child-age-${c.id}`); return false; }
-    if (!c.room) { notifyFormIssue(`Select Room Number for Student ${i + 1}.`, `#child-room-${c.id}`); return false; }
-    if (!c.className) { notifyFormIssue(`Select Class for Student ${i + 1}.`, `#child-class-${c.id}`); return false; }
+    if (!c.room) { notifyFormIssue(`Select Room / Class for Student ${i + 1}.`, `#child-room-${c.id}`); return false; }
   }
   clearFormIssue();
   return true;
@@ -2166,7 +2038,7 @@ function buildReview() {
       </div>
       <div>
         <div class="eyebrow" style="margin-bottom:6px;">Students</div>
-        ${children.map(c => `<div style="font-size:.88rem;margin-bottom:4px;"><strong>${escAttr(c.firstName)} ${escAttr(c.lastName)}</strong> (Age ${escAttr(c.age)})<br><span style="color:var(--ink-soft);">Room: ${escAttr(c.room)} · Class: ${escAttr(c.className)}</span></div>`).join('')}
+        ${children.map(c => `<div style="font-size:.88rem;margin-bottom:4px;"><strong>${escAttr(c.firstName)} ${escAttr(c.lastName)}</strong> (Age ${escAttr(c.age)})<br><span style="color:var(--ink-soft);">Room / Class: ${escAttr(c.room)}</span>${c.allergy ? `<br><span style="color:#B45309;font-weight:600;">Allergies: ${escAttr(c.allergy)}</span>` : ''}</div>`).join('')}
       </div>
     </div>
     ${parentInfo.allergies.length ? `<div class="notice" style="margin-bottom:10px;"><strong>Dietary Flags:</strong> ${escAttr(parentInfo.allergies.join(', '))}</div>` : ''}
@@ -2224,7 +2096,7 @@ function buildReview() {
 function buildOrderDetailMetadata() {
   const meta = {};
   children.forEach((c, ci) => {
-    meta[`hl_child_${ci + 1}`] = [`${c.firstName} ${c.lastName}`.trim(), c.age, c.room, c.className].join('|').slice(0, 480);
+    meta[`hl_child_${ci + 1}`] = [`${c.firstName} ${c.lastName}`.trim(), c.age, c.room, '', String(c.allergy || '').replace(/\|/g, '/').trim()].join('|').slice(0, 480);
   });
   meta.hl_children_count = String(children.length);
   const lines = [];
@@ -2247,6 +2119,7 @@ function buildOrderDetailMetadata() {
   if (chunk.trim()) meta[`hl_meals_${++n}`] = chunk.trim();
   meta.hl_meal_chunks = String(n);
   meta.allergies = (parentInfo.allergies || []).join(', ').slice(0, 480);
+  meta.terms_agreed = 'yes: 48-hour no-refund policy';
   meta.parent_notes = (parentInfo.notes || '').slice(0, 480);
   return meta;
 }
@@ -2267,13 +2140,18 @@ async function submitPayment() {
   const cardZip  = document.getElementById('card-zip')?.value.trim() || '';
   if (cardName.length < 2) { notifyFormIssue('Enter the name on the card.', '#card-name'); return; }
   if (cardZip.length < 5)  { notifyFormIssue('Enter your billing zip code.', '#card-zip'); return; }
+  if (!document.getElementById('agree-terms')?.checked) {
+    const fp = document.querySelector('#fine-print details'); if (fp) fp.open = true;
+    notifyFormIssue('Please read and agree to the ordering terms (48-hour cancellation policy).', '#agree-terms');
+    return;
+  }
 
   payBtn.disabled = true;
   payText.style.display = 'none';
   paySpinner.style.display = '';
 
   try {
-    const childrenSummary = children.map(c => `${c.firstName} ${c.lastName} (Age ${c.age}, ${c.room}, ${c.className})`).join('; ');
+    const childrenSummary = children.map(c => `${c.firstName} ${c.lastName} (Age ${c.age}, ${c.room}${c.allergy ? ', allergies: ' + c.allergy : ''})`).join('; ');
     const intentRes = await fetch(PAYMENT_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

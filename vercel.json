@@ -11,6 +11,10 @@
       "dest": "/hot-lunch.html"
     },
     {
+      "src": "/pressman",
+      "dest": "/hot-lunch.html"
+    },
+    {
       "src": "/api/create-payment-intent",
       "dest": "/api/create-payment-intent.js"
     },
