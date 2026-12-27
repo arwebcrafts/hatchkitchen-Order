@@ -1240,7 +1240,7 @@ body.sidebar-collapsed .sidebar-collapse .dash-tab-icon { transform: rotate(180d
             <div style="font-family:var(--f-display); font-weight:700; font-size:.95rem; color:var(--cream);">🍎 PRESSMAN: kitchen prep &amp; classroom delivery</div>
             <div style="font-size:.78rem; color:rgba(245,241,227,.55);" id="hl-panel-sub">Paid orders only, cancelled orders excluded.</div>
           </div>
-          <button type="button" class="filter-btn filter-btn-export" onclick="exportHotLunchCSV()" style="padding:7px 16px; font-size:.78rem; font-weight:700;" title="One row per student per meal: child, room/class, date, meal and description, allergy. Ready for label printing.">
+          <button type="button" class="filter-btn filter-btn-export" onclick="exportHotLunchCSV()" style="padding:7px 16px; font-size:.78rem; font-weight:700;" title="One row per label: child, room/class, date, meal, description (split into short lines for Avery), allergy.">
             🏷 Export labels (CSV)
           </button>
         </div>
@@ -2141,12 +2141,28 @@ function hlDateLabel(mondayStr, day) {
 function hlRoomClass(k) {
   return [k && k.room, k && k.className].filter(Boolean).join(' · ');
 }
-// "Name — description" from the shared menu (matched by week, day and meal name)
-function hlMealWithDesc(m) {
+// Meal description from the shared menu (matched by week, day and meal name)
+function hlMealDesc(m) {
   const w = (window.HOT_LUNCH_MENU || []).find(x => x.startDate === m.week);
   const d = w && w.days.find(x => x.day.slice(0, 3) === String(m.day).slice(0, 3));
   const opt = d && d.options.find(x => x.name === m.meal);
-  return opt && opt.desc ? `${m.meal} — ${opt.desc}` : m.meal;
+  return (opt && opt.desc) || '';
+}
+// Split text into label lines of at most `width` characters, breaking between words
+// (Avery's merge does not wrap text, so each line gets its own column).
+const HL_LABEL_LINE = 38;
+function hlWrapLines(text, lines, width = HL_LABEL_LINE) {
+  const out = [];
+  let cur = '';
+  String(text || '').split(/\s+/).filter(Boolean).forEach(word => {
+    if (!cur) cur = word;
+    else if ((cur + ' ' + word).length <= width) cur += ' ' + word;
+    else { out.push(cur); cur = word; }
+  });
+  if (cur) out.push(cur);
+  if (out.length > lines) out.splice(lines - 1, out.length, out.slice(lines - 1).join(' '));
+  while (out.length < lines) out.push('');
+  return out;
 }
 function hlIsLive(o) {
   return o.orderType === 'hotlunch' && o.paymentStatus === 'succeeded' && o.dashboardStatus !== 'cancelled' && !o.isTest;
@@ -2339,8 +2355,10 @@ function exportHotLunchLabels(dayKey) {
           (o.isTest ? 'TEST · ' : '') + m.child,
           hlRoomClass(kids[m.child]),
           date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }),
-          hlMealWithDesc(m),
-          allergy,
+          m.meal,
+          ...hlWrapLines(hlMealDesc(m), 3),
+          hlMealDesc(m),
+          ...hlWrapLines(allergy, 2),
         ] });
       });
     });
@@ -2355,7 +2373,7 @@ function exportHotLunchLabels(dayKey) {
   }
   if (!rows.length) { showToast(dayKey ? 'No paid meals for this day yet' : 'No paid PRESSMAN meals to export yet', 'error'); return; }
   rows.sort((a, b) => a.date - b.date || a.cells[1].localeCompare(b.cells[1]) || a.cells[0].localeCompare(b.cells[0]));
-  const header = ['Child Name', 'Room / Class', 'Hot Lunch Date', 'Hot Lunch Item & Description', 'Allergy'];
+  const header = ['Child Name', 'Room / Class', 'Hot Lunch Date', 'Hot Lunch Item', 'Description Line 1', 'Description Line 2', 'Description Line 3', 'Full Description', 'Allergy Line 1', 'Allergy Line 2'];
   const csv = [header, ...rows.map(r => r.cells)].map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
