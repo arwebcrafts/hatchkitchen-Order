@@ -1652,7 +1652,7 @@ function renderChildren() {
           </div>
           <div class="field">
             <label for="child-age-${c.id}">Child's Age <span class="req">*</span></label>
-            <input type="number" id="child-age-${c.id}" min="3" max="18" value="${escAttr(c.age)}" placeholder="e.g. 8" oninput="updateChildField(${c.id},'age',this.value)">
+            <input type="number" id="child-age-${c.id}" min="1" max="99" step="1" inputmode="numeric" value="${escAttr(c.age)}" placeholder="e.g. 8" oninput="updateChildField(${c.id},'age',this.value)">
           </div>
           <div class="field">
             <label for="child-room-${c.id}">Room / Class <span class="req">*</span></label>
@@ -1985,7 +1985,7 @@ function validateStep1() {
     const c = children[i];
     if (!c.firstName.trim()) { notifyFormIssue(`Enter first name for Student ${i + 1}.`, `#child-first-${c.id}`); return false; }
     if (!c.lastName.trim()) { notifyFormIssue(`Enter last name for Student ${i + 1}.`, `#child-last-${c.id}`); return false; }
-    if (!c.age || Number(c.age) < 3 || Number(c.age) > 18) { notifyFormIssue(`Enter valid age for Student ${i + 1}.`, `#child-age-${c.id}`); return false; }
+    if (!c.age || !(Number(c.age) >= 1) || Number(c.age) > 99) { notifyFormIssue(`Enter an age of 1 or older for Student ${i + 1}.`, `#child-age-${c.id}`); return false; }
     if (!c.room) { notifyFormIssue(`Select Room / Class for Student ${i + 1}.`, `#child-room-${c.id}`); return false; }
   }
   clearFormIssue();
