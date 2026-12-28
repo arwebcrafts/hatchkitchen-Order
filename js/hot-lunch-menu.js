@@ -1,6 +1,6 @@
 // School hot lunch menu (PRESSMAN pilot, January 2027).
 // Shared by hot-lunch.html (ordering) and dashboard.html (label export).
-// Source: JANUARY_HOT_LUNCH_PILOT_SCHEUDLE_UPDATED.xlsx (client update 12/22).
+// Source: JANUARY_HOT_LUNCH_PILOT_SCHEUDLE_UPDATED.xlsx (client update 12/22; Caesar salad added 12/26).
 // Week cutoffs are added in hot-lunch.html; the server re-checks dates and prices in api/_hot-lunch.js.
 // After editing, bump ?v= on both <script src="js/hot-lunch-menu.js?v=..."> tags.
 window.HOT_LUNCH_MENU = [
@@ -22,7 +22,7 @@ window.HOT_LUNCH_MENU = [
         options: [
           { name: 'Pasta with beef bolognese', desc: 'Rotini with beef Bolognese sauce, with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image2.jpg' },
           { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image5.jpg' },
-          { name: 'Seared salmon bites and rice bowl (GF)', desc: 'Seared salmon bites over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image26.jpg' },
+          { name: 'Chicken Caesar salad with croutons', desc: 'Shredded chicken breast, romaine lettuce, house croutons, house Caesar dressing, fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/caesar.jpg' },
         ]
       },
       {
@@ -77,7 +77,7 @@ window.HOT_LUNCH_MENU = [
         options: [
           { name: 'Chicken nuggets and tater tots', desc: 'Golden chicken nuggets and tater tots with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image15.jpg' },
           { name: 'Steak and rice bowl (GF)', desc: 'Grilled steak, black beans, and grilled onions over white rice, with fresh fruit and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image14.jpg' },
-          { name: 'BBQ chicken wrap', desc: 'BBQ chicken in a flour tortilla with fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/image5.jpg' },
+          { name: 'Chicken Caesar salad with croutons', desc: 'Shredded chicken breast, romaine lettuce, house croutons, house Caesar dressing, fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/caesar.jpg' },
         ]
       },
     ]
@@ -146,7 +146,7 @@ window.HOT_LUNCH_MENU = [
         day: 'Wed · Jan 27',
         options: [
           { name: 'Hamburger with tater tots', desc: 'Beef hamburger and tater tots with chopped salad and ranch.', free: 'DF,SF,NF,EF', gf: 'GF option no bun', img: 'images/hot-lunch/jan27/image21.jpg' },
-          { name: 'Chicken sausage sticks (GF)', desc: 'Chicken sausage sticks with potato wedges, chopped salad, and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image4.jpg' },
+          { name: 'Chicken Caesar salad with croutons', desc: 'Shredded chicken breast, romaine lettuce, house croutons, house Caesar dressing, fresh fruit and ranch.', free: 'DF,SF,NF,EF', gf: '', img: 'images/hot-lunch/jan27/caesar.jpg' },
           { name: 'BBQ chicken and rice bowl (GF)', desc: 'BBQ chicken and black beans over white rice, with chopped salad and ranch.', free: 'GF,DF,SF,NF,EF', gf: 'GF', img: 'images/hot-lunch/jan27/image20.jpg' },
         ]
       },
