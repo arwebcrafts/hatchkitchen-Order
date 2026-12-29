@@ -1056,6 +1056,17 @@ body.sidebar-collapsed .sidebar-collapse .dash-tab-icon { transform: rotate(180d
 .hl-week-title { font-family:var(--f-mono); font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:rgba(245,241,227,.45); margin:12px 0 4px; }
 .hl-day { border:1px solid rgba(245,241,227,.08); border-radius:10px; margin:6px 0; background:rgba(0,0,0,.18); }
 .hl-day.past { opacity:.5; }
+.hl-weekbox { border-color:rgba(243,196,87,.25); }
+.hl-wk { width:100%; border-collapse:collapse; font-size:.82rem; }
+.hl-wk th { font-family:var(--f-mono); font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; color:rgba(245,241,227,.5); text-align:left; padding:6px 8px; border-bottom:1px solid rgba(245,241,227,.12); white-space:nowrap; }
+.hl-wk td { padding:6px 8px; border-bottom:1px solid rgba(245,241,227,.06); }
+.hl-wk .n { text-align:center; width:64px; }
+.hl-wk .z { color:rgba(245,241,227,.25); }
+.hl-wk .t { color:var(--gold); font-weight:700; }
+.hl-wk tr.tot td { font-weight:700; border-top:1px solid rgba(245,241,227,.2); }
+.hl-weekbox { min-width:0; max-width:100%; overflow:hidden; }
+.hl-wk-wrap { padding:0 14px 12px; overflow-x:auto; max-width:100%; }
+@media (max-width:600px) { .hl-wk { font-size:.74rem; } .hl-wk th, .hl-wk td { padding:5px 4px; } .hl-wk .n { width:auto; } .hl-wk th { font-size:.56rem; letter-spacing:0; } .hl-wk-wrap { padding:0 8px 10px; } }
 .hl-day.next { border-color:rgba(243,196,87,.55); box-shadow:0 0 0 1px rgba(243,196,87,.25) inset; }
 .hl-day > summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:10px; padding:10px 14px; font-weight:600; }
 .hl-day > summary::-webkit-details-marker { display:none; }
@@ -1065,9 +1076,9 @@ body.sidebar-collapsed .sidebar-collapse .dash-tab-icon { transform: rotate(180d
 .hl-day .hl-tag { font-family:var(--f-mono); font-size:.62rem; padding:2px 7px; border-radius:999px; background:rgba(243,196,87,.18); color:var(--gold); text-transform:uppercase; letter-spacing:.05em; }
 .hl-day .hl-print { margin-left:auto; padding:4px 10px; font-size:.7rem; }
 .hl-day-body { display:grid; grid-template-columns:minmax(220px,1fr) minmax(220px,1.4fr); gap:16px; padding:2px 14px 14px 34px; }
-@media (max-width:760px){ .hl-day-body { grid-template-columns:1fr; padding-left:14px; }
+@media (max-width:760px){ .hl-day-body { grid-template-columns:minmax(0,1fr); padding-left:14px; }
   .hl-day > summary { flex-wrap:wrap; row-gap:6px; }
-  .hl-day > summary, .hl-day .hl-count, .hl-day .hl-alert { white-space:nowrap; }
+  .hl-day > summary .hl-count, .hl-day > summary .hl-alert { white-space:nowrap; }
   .hl-day .hl-print { margin-left:0; flex-basis:100%; text-align:center; }
   .hl-kpis { grid-template-columns:repeat(2,1fr); } }
 .hl-sub { font-family:var(--f-mono); font-size:.65rem; letter-spacing:.06em; text-transform:uppercase; color:rgba(245,241,227,.45); margin-bottom:4px; }
@@ -2291,7 +2302,7 @@ function renderHotLunchPrep() {
     list.forEach(m => { counts[m.meal] = (counts[m.meal] || 0) + 1; });
     const rooms = {};
     list.forEach(m => { (rooms[m.room] = rooms[m.room] || []).push(m); });
-    const weekHead = week !== lastWeek ? `<div class="hl-week-title">Week of ${esc(hlDateLabel(week, 'Mon'))}</div>` : '';
+    const weekHead = week !== lastWeek ? `<div class="hl-week-title">Week of ${esc(hlDateLabel(week, 'Mon'))}</div>${hlWeekTotalsHtml(week, meals, today)}` : '';
     lastWeek = week;
     const alerts = list.filter(m => m.flags).length;
     return `${weekHead}<details class="hl-day ${isPast ? 'past' : ''} ${isNext ? 'next' : ''}" ${isNext ? 'open' : ''}>
@@ -2305,6 +2316,69 @@ function renderHotLunchPrep() {
         <div><div class="hl-sub">Deliver by room / class</div>${Object.keys(rooms).sort().map(r => `<div class="hl-room"><div class="hl-room-name">${esc(r)} · ${rooms[r].length}</div>${rooms[r].sort((a, b) => a.child.localeCompare(b.child)).map(m => `<div class="hl-kid">${esc(m.child)}${m.className ? ' (' + esc(m.className) + ')' : ''}: ${esc(m.meal)}${m.flags ? ` <span class="hl-alert">⚠ ${esc(m.flags)}</span>` : ''}</div>`).join('')}</div>`).join('')}</div>
       </div></details>`;
   }).join('');
+}
+
+// Weekly totals: how many of each meal across the whole week, with the per-day split.
+const HL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu'];
+function hlWeekTotals(week, meals) {
+  const list = meals.filter(m => m.key.split('|')[0] === week);
+  const byMeal = {};
+  list.forEach(m => {
+    const day = m.key.split('|')[1];
+    const r = byMeal[m.meal] = byMeal[m.meal] || { meal: m.meal, total: 0, days: {} };
+    r.total++; r.days[day] = (r.days[day] || 0) + 1;
+  });
+  const rows = Object.values(byMeal).sort((a, b) => b.total - a.total || a.meal.localeCompare(b.meal));
+  const dayTotals = {};
+  list.forEach(m => { const d = m.key.split('|')[1]; dayTotals[d] = (dayTotals[d] || 0) + 1; });
+  return { list, rows, dayTotals };
+}
+function hlWeekTotalsHtml(week, meals, today) {
+  const { list, rows, dayTotals } = hlWeekTotals(week, meals);
+  if (!list.length) return '';
+  const lastDay = hlDate(week, 'Thu');
+  const isPast = lastDay < today;
+  const cell = n => n ? `<td class="n">${n}</td>` : '<td class="n z">–</td>';
+  return `<details class="hl-day hl-weekbox ${isPast ? 'past' : ''}" ${isPast ? '' : 'open'}>
+    <summary>Week totals <span class="hl-count">${list.length} meal${list.length !== 1 ? 's' : ''} · ${rows.length} item${rows.length !== 1 ? 's' : ''}</span>
+      <button type="button" class="filter-btn hl-print" onclick="event.preventDefault();event.stopPropagation();printHotLunchWeek('${week}')">🖨 Print week totals</button>
+      <button type="button" class="filter-btn hl-print" onclick="event.preventDefault();event.stopPropagation();exportHotLunchWeek('${week}')">⬇ Week CSV</button></summary>
+    <div class="hl-wk-wrap"><table class="hl-wk">
+      <tr><th>Meal</th>${HL_DAYS.map(d => `<th class="n">${d}<br>${hlDate(week, d).getDate()}</th>`).join('')}<th class="n">Week</th></tr>
+      ${rows.map(r => `<tr><td>${esc(r.meal)}</td>${HL_DAYS.map(d => cell(r.days[d])).join('')}<td class="n t">${r.total}</td></tr>`).join('')}
+      <tr class="tot"><td>All meals</td>${HL_DAYS.map(d => cell(dayTotals[d])).join('')}<td class="n t">${list.length}</td></tr>
+    </table></div></details>`;
+}
+function printHotLunchWeek(week) {
+  const { list, rows, dayTotals } = hlWeekTotals(week, hlLiveMeals());
+  if (!list.length) { showToast('No meals for that week', 'error'); return; }
+  const title = 'Week of ' + hlDate(week, 'Mon').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const w = window.open('', '_blank');
+  if (!w) { showToast('Allow pop-ups to print the week totals', 'error'); return; }
+  const cell = n => `<td class="n">${n || '–'}</td>`;
+  w.document.write(`<!doctype html><html><head><title>PRESSMAN hot lunch — ${esc(title)}</title><style>
+    body{font-family:system-ui,-apple-system,sans-serif;color:#111;margin:28px;} h1{font-size:20px;margin:0 0 4px;} .sub{color:#666;margin-bottom:18px;}
+    table{width:100%;border-collapse:collapse;font-size:13px;} td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left;} th{font-size:11px;text-transform:uppercase;color:#555;}
+    .n{text-align:center;width:70px;} .t{font-weight:700;} tr.tot td{font-weight:700;border-top:2px solid #111;}
+    @media print{button{display:none} body{margin:12mm}}</style></head><body>
+    <button onclick="window.print()" style="float:right;padding:8px 14px;">Print</button>
+    <h1>PRESSMAN school hot lunch — ${esc(title)}</h1><div class="sub">Weekly totals · ${list.length} meals · paid orders only</div>
+    <table><tr><th>Meal</th>${HL_DAYS.map(d => `<th class="n">${d} ${hlDate(week, d).getDate()}</th>`).join('')}<th class="n">Week</th></tr>
+    ${rows.map(r => `<tr><td>${esc(r.meal)}</td>${HL_DAYS.map(d => cell(r.days[d])).join('')}<td class="n t">${r.total}</td></tr>`).join('')}
+    <tr class="tot"><td>All meals</td>${HL_DAYS.map(d => cell(dayTotals[d])).join('')}<td class="n">${list.length}</td></tr></table>
+    </body></html>`);
+  w.document.close();
+}
+function exportHotLunchWeek(week) {
+  const { list, rows, dayTotals } = hlWeekTotals(week, hlLiveMeals());
+  if (!list.length) { showToast('No meals for that week', 'error'); return; }
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const head = ['Meal', ...HL_DAYS.map(d => `${d} ${hlDate(week, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`), 'Week Total'];
+  const lines = [head, ...rows.map(r => [r.meal, ...HL_DAYS.map(d => r.days[d] || 0), r.total]), ['All meals', ...HL_DAYS.map(d => dayTotals[d] || 0), list.length]];
+  const blob = new Blob(['\ufeff' + lines.map(l => l.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `pressman-week-totals-${week}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 // Printable sheet for one service day: totals to cook, then a delivery list per classroom.
