@@ -3,6 +3,15 @@
   "name": "hatch-kitchen",
   "routes": [
     {
+      "src": "/(.+?)/+",
+      "status": 308,
+      "headers": { "Location": "/$1" }
+    },
+    {
+      "src": "/(index|menu|about|contact|catering|village-orders|thanksgiving-orders|camp-orders)",
+      "dest": "/$1.html"
+    },
+    {
       "src": "/hot-lunch",
       "dest": "/hot-lunch.html"
     },
